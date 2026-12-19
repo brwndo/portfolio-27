@@ -1,0 +1,13 @@
+.main {
+  min-height: 100vh;
+  padding: 24px clamp(20px, 5vw, 64px);
+}
+
+.bar {
+  justify-content: space-between;
+}
+
+.hero {
+  max-width: 720px;
+  padding-block: 20vh;
+}
