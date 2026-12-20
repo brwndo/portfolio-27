@@ -1,6 +1,6 @@
 'use client';
 
-import {createContext, useCallback, useContext, useEffect, useState} from 'react';
+import {createContext, useCallback, useContext, useLayoutEffect, useState} from 'react';
 
 export type ColorMode = 'dark' | 'light';
 export const COLOR_MODE_KEY = 'color-mode';
@@ -15,9 +15,14 @@ export const colorModeScript = `(function(){try{var m=localStorage.getItem('${CO
 export function ColorModeProvider({children}: {children: React.ReactNode}) {
   const [mode, setModeState] = useState<ColorMode>('dark');
 
-  useEffect(() => {
-    const initial = document.documentElement.getAttribute('data-theme');
-    if (initial === 'light' || initial === 'dark') setModeState(initial);
+  // Layout effect: runs before paint, after Astryx's <Theme> has synced the
+  // default, so the saved mode wins without a visible flash.
+  useLayoutEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(COLOR_MODE_KEY);
+    } catch {}
+    if (saved === 'light' || saved === 'dark') setModeState(saved);
   }, []);
 
   const setMode = useCallback((next: ColorMode) => {

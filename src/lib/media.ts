@@ -48,3 +48,6 @@ export function getVideo(key: string): VideoEntry {
 export function srcSet(entry: ImageEntry, format: 'avif' | 'webp'): string {
   return entry.widths.map((w) => `${mediaUrl(`${entry.base}.${w}.${format}`)} ${w}w`).join(', ');
 }
+
+export const hasImage = (key?: string): key is string => !!key && key in data.images;
+export const hasVideo = (key?: string): key is string => !!key && key in data.videos;

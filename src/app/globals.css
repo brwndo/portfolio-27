@@ -1,4 +1,97 @@
-@import '@astryxdesign/theme-neutral/fonts.css';
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
 @import '@astryxdesign/theme-neutral/theme.css';
+
+/*
+ * Brand tokens from the "Portfolio brand guidelines" (D8 dark, L1 light).
+ * Both palettes share names, so components never branch on the mode.
+ */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bp-bg: #0a0a0a;
+  --bp-surface-1: #121212;
+  --bp-surface-2: #1b1b1b;
+  --bp-surface-3: #262626;
+  --bp-drawer: #121212;
+  --bp-line: #2b2b2b;
+  --bp-line-strong: #4a4a4a;
+  --bp-faint: #4a4a4a;
+  --bp-ink: #f4f4f2;
+  --bp-ink-muted: #8f8f8f;
+  --bp-on-ink: #0a0a0a;
+  --bp-on-signal: #f4f4f2;
+  --bp-signal: #ff4a2e;
+  --bp-signal-rgb: 255, 74, 46;
+  --bp-scrim: rgba(0, 0, 0, 0.6);
+  --bp-skill-2: #5a5a5a;
+  --bp-skill-3: #474747;
+  --bp-skill-4: #383838;
+  --bp-skill-5: #2e2e2e;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bp-bg: #f4f4f2;
+  --bp-surface-1: #ebebe8;
+  --bp-surface-2: #e3e3e0;
+  --bp-surface-3: #d9d9d5;
+  --bp-drawer: #ffffff;
+  --bp-line: #ffffff;
+  --bp-line-strong: #b8b8b3;
+  --bp-faint: #b8b8b3;
+  --bp-ink: #0a0a0a;
+  --bp-ink-muted: #6b6b6b;
+  --bp-on-ink: #f4f4f2;
+  --bp-on-signal: #ffffff;
+  --bp-signal: #e63b1f;
+  --bp-signal-rgb: 230, 59, 31;
+  --bp-scrim: rgba(10, 10, 10, 0.32);
+  --bp-skill-2: #a3a39e;
+  --bp-skill-3: #b8b8b3;
+  --bp-skill-4: #cbcbc6;
+  --bp-skill-5: #d9d9d5;
+}
+
+:root {
+  --bp-sans: var(--font-geist-sans), 'Helvetica Neue', Arial, sans-serif;
+  --bp-mono: var(--font-geist-mono), 'SFMono-Regular', Menlo, monospace;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bp-bg);
+  color: var(--bp-ink);
+}
+
+body {
+  font-family: var(--bp-sans);
+  font-size: 15px;
+  line-height: 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--bp-signal);
+}
+
+:focus-visible {
+  outline: 2px solid var(--bp-signal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}

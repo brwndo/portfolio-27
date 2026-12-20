@@ -1,0 +1,275 @@
+/* D2 / L2 case study drawer. */
+
+.drawer {
+  position: fixed;
+  inset: 8px 8px 8px auto;
+  width: min(1040px, calc(100vw - 16px));
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  box-sizing: border-box;
+  background: var(--bp-drawer);
+  color: var(--bp-ink);
+  border: 1px solid var(--bp-line);
+  border-radius: 14px;
+  padding: 16px 24px 0;
+  overflow: hidden;
+}
+
+.drawer::backdrop {
+  background: var(--bp-scrim);
+}
+
+.drawer[open] {
+  display: flex;
+  animation: slideIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer[open] {
+    animation: none;
+  }
+}
+
+.inner {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border: 0;
+  background: var(--bp-surface-2);
+  color: var(--bp-ink);
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--bp-signal);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 32px;
+  align-items: start;
+  padding-bottom: 24px;
+}
+
+.video {
+  position: sticky;
+  top: 0;
+  height: calc(100vh - 16px - 16px - 60px - 24px - 2px);
+  max-height: 772px;
+  aspect-ratio: 9 / 16;
+}
+
+.player {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--bp-surface-2);
+}
+
+.playBar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+  background: var(--bp-ink);
+  color: var(--bp-on-ink);
+  border-radius: 8px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-right: 12px;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+}
+
+.idx {
+  margin: 0;
+  font-family: var(--bp-mono);
+  font-size: 160px;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.csTitle {
+  margin: 8px 0 0;
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.story {
+  border-top: 1px solid var(--bp-line-strong);
+}
+
+.storyRow {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--bp-line-strong);
+}
+
+.storyRow > span {
+  padding-top: 3px;
+}
+
+.storyRow p {
+  margin: 0;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--bp-line-strong);
+  font-family: var(--bp-mono);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.image {
+  position: relative;
+  aspect-ratio: 3 / 4;
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.more p {
+  margin: 0;
+}
+
+.moreGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.moreLink {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px 8px 8px;
+  background: var(--bp-surface-2);
+  border: 1px solid var(--bp-line);
+  border-radius: 8px;
+}
+
+.moreThumb {
+  flex: none;
+  width: 54px;
+  aspect-ratio: 9 / 16;
+  background: var(--bp-surface-3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.moreThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.moreText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (max-width: 760px) {
+  .drawer {
+    inset: 0;
+    width: 100vw;
+    border-radius: 0;
+    padding: 16px;
+  }
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+  }
+  .video {
+    position: relative;
+    height: auto;
+    width: 100%;
+    max-width: 360px;
+    justify-self: center;
+    max-height: none;
+  }
+  .idx {
+    font-size: 96px;
+  }
+  .moreGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.body:focus {
+  outline: none;
+}

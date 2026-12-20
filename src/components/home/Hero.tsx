@@ -1,0 +1,211 @@
+'use client';
+
+import {useState} from 'react';
+import {caseStudies, industries, outcomes, profile, skills, type CaseStudy} from '@/content/site';
+import {getVideo, hasVideo, mediaUrl} from '@/lib/media';
+import {Header} from './Header';
+import {PlayIcon} from './icons';
+import s from './home.module.css';
+
+function Poster({mediaKey}: {mediaKey?: string}) {
+  return (
+    <span className={s.slot} aria-hidden="true">
+      {hasVideo(mediaKey) && <img src={mediaUrl(getVideo(mediaKey).poster)} alt="" loading="lazy" />}
+    </span>
+  );
+}
+
+function CaseCard({study, onOpen}: {study: CaseStudy; onOpen: (slug: string) => void}) {
+  return (
+    <a
+      href={`/work/${study.slug}/`}
+      className={s.case}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        onOpen(study.slug);
+      }}>
+      <span className={s.cth}>
+        <Poster mediaKey={study.videoKey} />
+        <span className={s.cov} aria-hidden="true">
+          <span className={s.logo}>{study.logoLabel}</span>
+        </span>
+        <span className={`${s.tileIndex} ${s.mono}`}>{study.index}</span>
+      </span>
+      <span className={s.ctx}>
+        <span className={s.ctop}>
+          <span>{study.name}</span>
+          <span className={`${s.mono} ${s.muted}`}>Case study</span>
+        </span>
+        <span className={`${s.mono} ${s.muted}`}>Play / {study.duration}</span>
+      </span>
+    </a>
+  );
+}
+
+const TABS = [
+  {id: 'outcomes', label: 'Outcomes'},
+  {id: 'skills', label: 'Skills'},
+  {id: 'industries', label: 'Industries'},
+] as const;
+
+const skillColor = (i: number) => (i === 0 ? 'var(--bp-signal)' : `var(--bp-skill-${i + 1})`);
+
+function StatsCard() {
+  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('outcomes');
+  const max = Math.max(...industries.map((i) => i.projects));
+  return (
+    <section className={`${s.case} ${s.stats}`} aria-label="Outcomes and skills">
+      <div className={s.sth}>
+        <div className={s.stabs} role="tablist" aria-label="At a glance">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              id={`tab-${t.id}`}
+              aria-selected={tab === t.id}
+              aria-controls={`panel-${t.id}`}
+              className={s.stab}
+              onClick={() => setTab(t.id)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <span className={`${s.sl} ${s.mono}`}>At a glance</span>
+      </div>
+
+      {tab === 'outcomes' && (
+        <div className={s.sp} role="tabpanel" id="panel-outcomes" aria-labelledby="tab-outcomes">
+          <div className={s.big}>
+            <span className={s.bn}>{outcomes.big}</span>
+            <span className={s.su}>{outcomes.bigLabel}</span>
+          </div>
+          <div className={s.onote}>
+            <span>{outcomes.note}</span>
+            <span>{outcomes.noteRight}</span>
+          </div>
+        </div>
+      )}
+
+      {tab === 'skills' && (
+        <div className={s.sp} role="tabpanel" id="panel-skills" aria-labelledby="tab-skills">
+          <div className={s.sbar} role="img" aria-label={skills.map((k) => `${k.name} ${k.value}%`).join(', ')}>
+            {skills.map((k, i) => (
+              <i key={k.name} title={`${k.name}: ${k.value}%`} style={{flex: k.value, background: skillColor(i)}} />
+            ))}
+          </div>
+          <div className={s.leg}>
+            {skills.map((k, i) => (
+              <div key={k.name} className={`${s.lrow} ${i === 0 ? s.lrowAccent : ''}`}>
+                <span className={s.sw} style={{background: skillColor(i)}} />
+                <span className={s.ln}>{k.name}</span>
+                <span className={s.lv}>{k.value}%</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === 'industries' && (
+        <div className={s.sp} role="tabpanel" id="panel-industries" aria-labelledby="tab-industries">
+          <div className={s.snr}>
+            <span className={s.sn}>{industries.length}</span>
+            <span className={s.su}>industries</span>
+          </div>
+          <div className={s.inds}>
+            {industries.map((ind) => (
+              <div key={ind.name} className={s.irow} title={`${ind.name}: ${ind.projects} projects`}>
+                <span className={s.in}>{ind.name}</span>
+                <span className={s.ib}>
+                  <i style={{width: `${Math.round((ind.projects / max) * 100)}%`}} />
+                </span>
+                <span className={s.iv}>{ind.projects}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function Hero({onOpenCase, onPlayIntro}: {onOpenCase: (slug: string) => void; onPlayIntro: () => void}) {
+  const introReady = hasVideo(profile.intro.mediaKey);
+  return (
+    <section id="top" className={s.hero}>
+      <Header />
+
+      <div className={s.copy}>
+        <h1 className={s.h1}>
+          {profile.headline[0]}
+          <br />
+          {profile.headline[1]}
+        </h1>
+        <div className={s.why}>
+          <span className={s.mono}>{profile.whyLabel}</span>
+          <p>{profile.why}</p>
+        </div>
+      </div>
+
+      <aside className={s.panel}>
+        <div>
+          <div className={s.row}>
+            <span className={s.muted}>Status</span>
+            <span>
+              <span className={s.dot} />
+              {profile.status}
+            </span>
+          </div>
+          <div className={s.row}>
+            <span className={s.muted}>Focus</span>
+            <span>{profile.focus}</span>
+          </div>
+        </div>
+        <div className={s.btns}>
+          <a className={`${s.btn} ${s.btnPrimary}`} href="#contact">
+            Contact
+          </a>
+          <a className={s.btn} href="#highlights">
+            Highlights ↓
+          </a>
+        </div>
+      </aside>
+
+      <button
+        type="button"
+        className={s.vid}
+        onClick={introReady ? onPlayIntro : undefined}
+        aria-disabled={!introReady}
+        aria-label={introReady ? `Play intro, ${profile.intro.duration}` : 'Intro video coming soon'}>
+        <Poster mediaKey={profile.intro.mediaKey} />
+        <span className={s.vidGlow} aria-hidden="true" />
+        <span className={s.grain} aria-hidden="true" />
+        <span className={`${s.tileIndex} ${s.mono}`}>000</span>
+        <span className={s.play} aria-hidden="true">
+          <PlayIcon />
+        </span>
+        <span className={s.overlay} aria-hidden="true">
+          {profile.headline[0]}
+          <br />
+          {profile.headline[1]}
+        </span>
+        <span className={s.vcap}>
+          <span>{profile.intro.label}</span>
+          <span className={s.mono}>Play / {profile.intro.duration}</span>
+        </span>
+      </button>
+
+      <div className={s.cases}>
+        <div className={s.list}>
+          {caseStudies
+            .filter((c) => c.featured)
+            .map((c) => (
+              <CaseCard key={c.slug} study={c} onOpen={onOpenCase} />
+            ))}
+          <StatsCard />
+        </div>
+      </div>
+    </section>
+  );
+}
