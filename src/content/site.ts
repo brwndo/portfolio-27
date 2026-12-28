@@ -2,15 +2,15 @@
 
 export const profile = {
   name: 'Brandon Arthur',
-  role: 'Forward deployed designer / Boulder, CO',
+  role: 'Forward deployed designer',
   headline: ['Products,', 'shaped by brand.'],
   whyLabel: 'Why work with me',
-  why: 'I’ve co-founded two startups, so I design like an owner. I take a product from rough idea to shipped, covering strategy, UX, UI and brand in one pass, with AI tools doing the heavy lifting from prototype to production. You get fewer handoffs, faster decisions and a product that looks and feels like one company, from the first pitch deck to the live app.',
+  why: 'I’ve co-founded two startups, so I design like an owner. I take products from rough idea to shipped, covering strategy, UX, UI and brand, with AI speeding up the build. You get fewer handoffs, faster decisions and one cohesive product.',
   status: 'Product Design @ Enertiv',
   focus: 'Product + brand',
   intro: {label: 'Intro', duration: '1:30', mediaKey: 'intro'},
-  // Boulder, CO, for the live weather in the header.
-  location: {lat: 40.015, lon: -105.2705},
+  // Shown in the header with its live weather.
+  location: {label: 'Boulder, CO', lat: 40.015, lon: -105.2705},
 };
 
 export type CaseStudy = {
@@ -108,25 +108,25 @@ export const industries = [
 ];
 
 export type Highlight = {
-  index: string;
-  caption: string;
+  client: string;
+  industry: string;
   kind: 'product' | 'brand';
   /** Image or loop key from media/manifest.json, once uploaded. */
   mediaKey?: string;
 };
 
-// Order and sizes follow the D8 bento: items 000 and 008 are the large tiles.
-// [Check each kind: these were guessed from the captions.]
+// Order and sizes follow the D8 bento: the first and last items are the large tiles.
+// [Check each kind and industry: these were guessed from the client names.]
 export const highlights: Highlight[] = [
-  {index: '000', caption: 'Sparkswap · UI/UX, brand', kind: 'product'},
-  {index: '001', caption: 'Laser Wallet', kind: 'product'},
-  {index: '002', caption: 'Webflow', kind: 'product'},
-  {index: '003', caption: 'Pulse AI', kind: 'product'},
-  {index: '004', caption: 'Codelab 303', kind: 'brand'},
-  {index: '005', caption: 'Maiven Energy', kind: 'brand'},
-  {index: '006', caption: 'Avicast', kind: 'product'},
-  {index: '007', caption: 'Palaidin', kind: 'brand'},
-  {index: '008', caption: 'New Belgium · Art direction', kind: 'brand'},
+  {client: 'Sparkswap', industry: 'Web3 / crypto', kind: 'product'},
+  {client: 'Laser Wallet', industry: 'Web3 / crypto', kind: 'product'},
+  {client: 'Webflow', industry: 'Dev tools', kind: 'product'},
+  {client: 'Pulse AI', industry: '[Industry]', kind: 'product'},
+  {client: 'Codelab 303', industry: '[Industry]', kind: 'brand'},
+  {client: 'Maiven Energy', industry: 'Energy', kind: 'brand'},
+  {client: 'Avicast', industry: '[Industry]', kind: 'product'},
+  {client: 'Palaidin', industry: '[Industry]', kind: 'brand'},
+  {client: 'New Belgium', industry: 'Food + beverage', kind: 'brand'},
 ];
 
 export const about = {

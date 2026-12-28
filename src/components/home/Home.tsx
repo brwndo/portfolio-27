@@ -55,7 +55,7 @@ export function Home({initialCase = null}: {initialCase?: string | null}) {
 
   const galleryMedia = highlights.flatMap((h) => {
     const src = highlightSource(h);
-    return src ? [{...src, alt: h.caption, caption: h.caption}] : [];
+    return src ? [{...src, alt: h.client, caption: `${h.client} · ${h.industry}`}] : [];
   });
   const galleryIndex = (i: number) => highlights.slice(0, i).filter((h) => highlightSource(h)).length;
 

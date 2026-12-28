@@ -4,7 +4,7 @@ import {useState} from 'react';
 import {caseStudies, industries, outcomes, profile, skills, type CaseStudy} from '@/content/site';
 import {getVideo, hasVideo, mediaUrl} from '@/lib/media';
 import {Header} from './Header';
-import {PlayIcon} from './icons';
+import {ArrowDownIcon, PlayIcon} from './icons';
 import s from './home.module.css';
 
 function Poster({mediaKey}: {mediaKey?: string}) {
@@ -30,7 +30,6 @@ function CaseCard({study, onOpen}: {study: CaseStudy; onOpen: (slug: string) => 
         <span className={s.cov} aria-hidden="true">
           <span className={s.logo}>{study.logoLabel}</span>
         </span>
-        <span className={`${s.tileIndex} ${s.mono}`}>{study.index}</span>
       </span>
       <span className={s.ctx}>
         <span className={s.ctop}>
@@ -149,7 +148,11 @@ export function Hero({onOpenCase, onPlayIntro}: {onOpenCase: (slug: string) => v
       </div>
 
       <aside className={s.panel}>
-        <div>
+        <div className={s.rows}>
+          <div className={s.row}>
+            <span className={s.muted}>Role</span>
+            <span>{profile.role}</span>
+          </div>
           <div className={s.row}>
             <span className={s.muted}>Status</span>
             <span>
@@ -167,7 +170,8 @@ export function Hero({onOpenCase, onPlayIntro}: {onOpenCase: (slug: string) => v
             Contact
           </a>
           <a className={s.btn} href="#highlights">
-            Highlights ↓
+            Highlights
+            <ArrowDownIcon />
           </a>
         </div>
       </aside>
@@ -181,7 +185,7 @@ export function Hero({onOpenCase, onPlayIntro}: {onOpenCase: (slug: string) => v
         <Poster mediaKey={profile.intro.mediaKey} />
         <span className={s.vidGlow} aria-hidden="true" />
         <span className={s.grain} aria-hidden="true" />
-        <span className={`${s.tileIndex} ${s.mono}`}>000</span>
+        <span className={`${s.tileLabel} ${s.mono}`}>{profile.intro.label}</span>
         <span className={s.play} aria-hidden="true">
           <PlayIcon />
         </span>
@@ -190,10 +194,7 @@ export function Hero({onOpenCase, onPlayIntro}: {onOpenCase: (slug: string) => v
           <br />
           {profile.headline[1]}
         </span>
-        <span className={s.vcap}>
-          <span>{profile.intro.label}</span>
-          <span className={s.mono}>Play / {profile.intro.duration}</span>
-        </span>
+        <span className={`${s.vcap} ${s.mono}`}>Play / {profile.intro.duration}</span>
       </button>
 
       <div className={s.cases}>

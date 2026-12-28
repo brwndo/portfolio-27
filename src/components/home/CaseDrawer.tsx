@@ -5,7 +5,7 @@ import {caseStudies, type CaseStudy} from '@/content/site';
 import {getVideo, hasImage, hasVideo, mediaUrl} from '@/lib/media';
 import {MediaImage} from '@/components/media/MediaImage';
 import {MediaVideo} from '@/components/media/MediaVideo';
-import {CloseIcon, PlayIcon} from './icons';
+import {ArrowRightIcon, CloseIcon, PlayIcon} from './icons';
 import h from './home.module.css';
 import s from './drawer.module.css';
 
@@ -125,7 +125,7 @@ export function CaseDrawer({study, onClose, onOpen}: Props) {
                     ) : (
                       <span className={h.slot} aria-hidden="true" />
                     )}
-                    <span className={`${h.tileIndex} ${h.mono}`}>{String(i + 1).padStart(3, '0')}</span>
+                    <span className={`${h.tileLabel} ${h.mono}`}>{String(i + 1).padStart(3, '0')}</span>
                   </div>
                 ))}
               </div>
@@ -152,7 +152,7 @@ export function CaseDrawer({study, onClose, onOpen}: Props) {
                         </span>
                         <span>{c.name}</span>
                       </span>
-                      <span aria-hidden="true">→</span>
+                      <ArrowRightIcon />
                     </a>
                   ))}
                 </div>

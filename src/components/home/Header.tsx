@@ -3,7 +3,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {profile} from '@/content/site';
 import {useColorMode} from '@/components/site/colorMode';
-import {MoonIcon, SunIcon, WeatherIcon} from './icons';
+import {ThemeIcon, WeatherIcon} from './icons';
 import {useWeather} from './useWeather';
 import s from './home.module.css';
 
@@ -33,6 +33,7 @@ function useActiveSection() {
 
 export function Header() {
   const {mode, setMode} = useColorMode();
+  const otherMode = mode === 'dark' ? 'light' : 'dark';
   const weather = useWeather(profile.location.lat, profile.location.lon);
   const active = useActiveSection();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -63,19 +64,14 @@ export function Header() {
       <a className={s.name} href="#top">
         {profile.name}
       </a>
-      <span className={s.role}>{profile.role}</span>
+      <span className={s.loc}>{profile.location.label}</span>
       <span className={s.wx} title="Current weather in Boulder" style={{visibility: weather ? 'visible' : 'hidden'}}>
         <WeatherIcon code={weather?.code ?? null} />
         {weather ? `${weather.tempF}°F` : '--°F'}
       </span>
-      <div className={s.pill} role="radiogroup" aria-label="Theme">
-        <button type="button" className={s.themeBtn} role="radio" aria-checked={mode === 'light'} aria-label="Light" onClick={() => setMode('light')}>
-          <SunIcon />
-        </button>
-        <button type="button" className={s.themeBtn} role="radio" aria-checked={mode === 'dark'} aria-label="Dark" onClick={() => setMode('dark')}>
-          <MoonIcon />
-        </button>
-      </div>
+      <button type="button" className={s.themeBtn} aria-label={`Switch to ${otherMode} mode`} title={`Switch to ${otherMode} mode`} onClick={() => setMode(otherMode)}>
+        <ThemeIcon />
+      </button>
       <nav aria-label="Main" className={`${s.pill} ${s.navPill}`}>
         {links}
       </nav>

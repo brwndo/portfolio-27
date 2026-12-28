@@ -5,6 +5,7 @@ import {about, contactLinks, highlights, profile, type Highlight} from '@/conten
 import {getImage, getVideo, hasImage, hasVideo, mediaUrl} from '@/lib/media';
 import {MediaImage} from '@/components/media/MediaImage';
 import {LoopVideo} from '@/components/media/LoopVideo';
+import {ArrowRightIcon} from './icons';
 import s from './home.module.css';
 
 const FILTERS = [
@@ -20,14 +21,14 @@ function HighlightMedia({item}: {item: Highlight}) {
   if (hasVideo(item.mediaKey)) {
     return (
       <span className={s.slot}>
-        <LoopVideo mediaKey={item.mediaKey} alt={item.caption} />
+        <LoopVideo mediaKey={item.mediaKey} alt={item.client} />
       </span>
     );
   }
   if (hasImage(item.mediaKey)) {
     return (
       <span className={s.slot}>
-        <MediaImage mediaKey={item.mediaKey} alt={item.caption} sizes="(min-width: 1100px) 33vw, 50vw" />
+        <MediaImage mediaKey={item.mediaKey} alt={item.client} sizes="(min-width: 1100px) 33vw, 50vw" />
       </span>
     );
   }
@@ -70,17 +71,17 @@ export function Highlights({onOpen}: {onOpen: (index: number) => void}) {
           const openable = highlightSource(h) !== null;
           return (
             <button
-              key={h.index}
+              key={h.client}
               type="button"
               className={`${s.fig} ${bento ? BENTO.at(i) : ''}`}
               onClick={openable ? () => onOpen(i) : undefined}
               aria-disabled={!openable}
-              aria-label={openable ? `Open ${h.caption}` : `${h.caption} (coming soon)`}>
+              aria-label={openable ? `Open ${h.client}` : `${h.client} (coming soon)`}>
               <span className={s.figMedia}>
                 <HighlightMedia item={h} />
               </span>
-              <span className={`${s.tileIndex} ${s.mono}`}>{h.index}</span>
-              <span className={s.figcap}>{h.caption}</span>
+              <span className={`${s.tileLabel} ${s.mono}`}>{h.client}</span>
+              <span className={s.figcap}>{h.industry}</span>
             </button>
           );
         })}
@@ -117,7 +118,7 @@ export function Contact() {
         {contactLinks.map((l) => (
           <a key={l.label} href={l.href} className={s.linkRow} {...(l.href.startsWith('http') ? {target: '_blank', rel: 'noopener noreferrer'} : {})}>
             <span>{l.label}</span>
-            <span aria-hidden="true">→</span>
+            <ArrowRightIcon />
           </a>
         ))}
       </div>

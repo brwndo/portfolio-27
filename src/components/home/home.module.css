@@ -3,6 +3,8 @@
 .wrap {
   container-type: inline-size;
   width: 100%;
+  /* Content stops growing at 1840px, where three grid columns reach 448px. */
+  --gutter: max(32px, calc((100cqi - 1840px) / 2));
   background: var(--bp-bg);
   color: var(--bp-ink);
 }
@@ -32,14 +34,16 @@
   box-sizing: border-box;
   height: clamp(760px, 100svh, 1000px);
   display: grid;
+  /* Same 12 columns as the sections below, so the video sits over the gallery's
+     large tile and the cards line up with its right-hand column. */
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 16px;
-  padding: 16px 32px 32px;
+  padding: 16px var(--gutter) 32px;
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
     'hd hd hd hd hd hd hd hd hd hd hd hd'
-    'copy copy copy copy vid vid vid vid cases cases cases cases'
-    'panel panel panel panel vid vid vid vid cases cases cases cases';
+    'copy copy copy vid vid vid vid vid vid cases cases cases'
+    'panel panel panel vid vid vid vid vid vid cases cases cases';
 }
 
 .hd {
@@ -51,9 +55,10 @@
   padding: 0 0 8px;
 }
 
-.role {
+.loc {
+  flex: none;
   color: var(--bp-ink-muted);
-  min-width: 0;
+  margin-right: -12px;
 }
 
 .wx {
@@ -88,24 +93,21 @@
 }
 
 .themeBtn {
-  width: 32px;
-  height: 32px;
+  flex: none;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 8px;
-  background: transparent;
+  border-radius: 12px;
+  background: var(--bp-surface-1);
   color: var(--bp-ink-muted);
   cursor: pointer;
   padding: 0;
 }
 
 .themeBtn:hover {
-  color: var(--bp-ink);
-}
-
-.themeBtn[aria-checked='true'] {
   background: var(--bp-surface-2);
   color: var(--bp-ink);
 }
@@ -168,6 +170,9 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.rows {
   border-top: 1px solid var(--bp-line-strong);
 }
 
@@ -204,6 +209,7 @@
 .btn {
   height: 44px;
   display: flex;
+  gap: 6px;
   align-items: center;
   justify-content: center;
   border-radius: 8px;
@@ -246,7 +252,7 @@
   display: block;
 }
 
-.tileIndex {
+.tileLabel {
   position: absolute;
   left: 10px;
   top: 8px;
@@ -255,10 +261,8 @@
 .vid {
   grid-area: vid;
   position: relative;
+  width: 100%;
   height: 100%;
-  max-width: 100%;
-  justify-self: center;
-  aspect-ratio: 9 / 16;
   min-height: 0;
   border: 0;
   padding: 0;
@@ -296,9 +300,10 @@
   transform: translate(-50%, -50%);
   width: 80px;
   height: 80px;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
   border-radius: 50%;
-  background: var(--bp-ink);
-  color: var(--bp-bg);
+  color: var(--bp-ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -314,11 +319,6 @@
   left: 12px;
   right: 12px;
   bottom: 10px;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
-  line-height: 18px;
   color: var(--bp-on-signal);
 }
 
@@ -338,6 +338,7 @@
   flex: 1;
   min-height: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
@@ -644,7 +645,7 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 16px;
   row-gap: 24px;
-  padding: 96px 32px;
+  padding: 96px var(--gutter);
   border-top: 1px solid var(--bp-line-strong);
   scroll-margin-top: 0;
 }
@@ -742,7 +743,7 @@
   aspect-ratio: 3 / 4;
 }
 
-.fig .tileIndex {
+.fig .tileLabel {
   left: 12px;
   top: 10px;
 }
@@ -796,7 +797,7 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 16px;
-  padding: 0 32px 32px;
+  padding: 0 var(--gutter) 32px;
 }
 
 .contactCard {
@@ -833,6 +834,7 @@
 
 .linkRow {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   padding: 18px 0;
   border-bottom: 1px solid var(--bp-line-strong);
@@ -850,17 +852,30 @@
   color: var(--bp-ink-muted);
 }
 
+/* ---------- Small desktop: the hero cards are narrow ---------- */
+
+@container (min-width: 1100px) and (max-width: 1499px) {
+  .ctop {
+    flex-direction: column;
+    gap: 0;
+  }
+  .sl {
+    display: none;
+  }
+}
+
 /* ---------- Tablet ---------- */
 
 @container (max-width: 1099px) {
   .hero {
     height: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     grid-template-areas:
-      'hd hd hd hd hd hd hd hd hd hd hd hd'
-      'vid vid vid vid vid vid copy copy copy copy copy copy'
-      'vid vid vid vid vid vid panel panel panel panel panel panel'
-      'cases cases cases cases cases cases cases cases cases cases cases cases';
+      'hd hd'
+      'vid copy'
+      'vid panel'
+      'cases cases';
   }
   .navPill {
     display: none;
@@ -869,10 +884,8 @@
     display: block;
   }
   .vid {
-    width: 100%;
     height: auto;
-    max-width: none;
-    justify-self: stretch;
+    aspect-ratio: 9 / 16;
   }
   .copy {
     padding: 8px 0 16px;
@@ -943,14 +956,8 @@
   .hd .name {
     flex: none;
   }
-  .role {
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .wx {
-    margin-right: 0;
+  .loc {
+    margin-right: -4px;
   }
   .overlay {
     display: block;
@@ -1033,5 +1040,19 @@
   }
   .contactCard {
     min-height: 200px;
+  }
+}
+
+/* ---------- Narrow phone: keep the header on one line ---------- */
+
+@container (max-width: 389px) {
+  .hd {
+    gap: 8px;
+  }
+}
+
+@container (max-width: 374px) {
+  .loc {
+    display: none;
   }
 }
