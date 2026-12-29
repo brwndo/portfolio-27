@@ -1,5 +1,15 @@
 {
   "baseUrl": "https://media.brawndo.xyz",
   "images": {},
-  "videos": {}
+  "videos": {
+    "work/rune/walkthrough": {
+      "kind": "film",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 485,
+      "poster": "work/rune/walkthrough.f42bef5c/poster.jpg",
+      "mp4": "work/rune/walkthrough.f42bef5c/film.mp4",
+      "hls": "work/rune/walkthrough.f42bef5c/hls/master.m3u8"
+    }
+  }
 }
