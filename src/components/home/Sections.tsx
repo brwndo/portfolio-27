@@ -21,14 +21,14 @@ function HighlightMedia({item}: {item: Highlight}) {
   if (hasVideo(item.mediaKey)) {
     return (
       <span className={s.slot}>
-        <LoopVideo mediaKey={item.mediaKey} alt={item.client} />
+        <LoopVideo fill mediaKey={item.mediaKey} alt={item.client} />
       </span>
     );
   }
   if (hasImage(item.mediaKey)) {
     return (
       <span className={s.slot}>
-        <MediaImage mediaKey={item.mediaKey} alt={item.client} sizes="(min-width: 1100px) 33vw, 50vw" />
+        <MediaImage fill mediaKey={item.mediaKey} alt={item.client} sizes="(min-width: 1100px) 33vw, 50vw" />
       </span>
     );
   }
@@ -73,7 +73,7 @@ export function Highlights({onOpen}: {onOpen: (index: number) => void}) {
             <button
               key={h.client}
               type="button"
-              className={`${s.fig} ${bento ? BENTO.at(i) : ''}`}
+              className={`${s.fig} ${openable ? s.figFilled : ''} ${bento ? BENTO.at(i) : ''}`}
               onClick={openable ? () => onOpen(i) : undefined}
               aria-disabled={!openable}
               aria-label={openable ? `Open ${h.client}` : `${h.client} (coming soon)`}>

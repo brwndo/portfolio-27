@@ -3,12 +3,13 @@
 import {useEffect, useRef, useState} from 'react';
 import {getVideo, mediaUrl} from '@/lib/media';
 
-type Props = {mediaKey: string; alt: string; className?: string};
+type Props = {mediaKey: string; alt: string; className?: string; /** Fill and crop to the parent box. */ fill?: boolean};
 
 /** Muted gallery loops: play only while on screen; a still for reduced motion. */
-export function LoopVideo({mediaKey, alt, className}: Props) {
+export function LoopVideo({mediaKey, alt, className, fill = false}: Props) {
   const video = getVideo(mediaKey);
   const ref = useRef<HTMLVideoElement>(null);
+  const style = {width: '100%', height: fill ? '100%' : 'auto', objectFit: fill ? 'cover' : undefined} as const;
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -34,7 +35,7 @@ export function LoopVideo({mediaKey, alt, className}: Props) {
   }, [reduceMotion]);
 
   if (reduceMotion) {
-    return <img src={mediaUrl(video.poster)} alt={alt} width={video.width} height={video.height} className={className} style={{width: '100%', height: 'auto'}} />;
+    return <img src={mediaUrl(video.poster)} alt={alt} width={video.width} height={video.height} className={className} style={style} />;
   }
 
   return (
@@ -49,7 +50,7 @@ export function LoopVideo({mediaKey, alt, className}: Props) {
       width={video.width}
       height={video.height}
       aria-label={alt}
-      style={{width: '100%', height: 'auto'}}>
+      style={style}>
       <source src={mediaUrl(video.mp4)} type="video/mp4" />
     </video>
   );

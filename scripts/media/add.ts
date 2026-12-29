@@ -41,6 +41,8 @@ const HLS_LADDER = [
   {height: 720, maxKbps: 3400},
   {height: 480, maxKbps: 1500},
 ];
+// Some exports store stretched pixels; make them square so posters and pages get the true shape.
+const SQUARE = 'scale=trunc(iw*sar/2)*2:ih,setsar=1';
 const PARALLEL_UPLOADS = 8;
 
 const s3 = new S3Client({region: REGION});
@@ -71,9 +73,11 @@ async function hashOf(path: string) {
 const ffmpeg = (args: string[]) => execFileSync(ffmpegPath as unknown as string, ['-hide_banner', '-loglevel', 'error', '-y', ...args], {stdio: 'inherit'});
 
 function probe(file: string) {
-  const out = execFileSync(ffprobe.path, ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height:format=duration', '-of', 'json', file]);
+  const out = execFileSync(ffprobe.path, ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,sample_aspect_ratio:format=duration', '-of', 'json', file]);
   const data = JSON.parse(out.toString());
-  return {width: data.streams[0].width as number, height: data.streams[0].height as number, duration: Number(data.format.duration)};
+  const [w, h] = String(data.streams[0].sample_aspect_ratio ?? '1:1').split(':').map(Number);
+  const stretch = w && h ? w / h : 1;
+  return {width: Math.round(data.streams[0].width * stretch), height: data.streams[0].height as number, duration: Number(data.format.duration)};
 }
 
 async function upload(localPath: string, s3Key: string) {
@@ -127,15 +131,15 @@ async function processVideo(file: string, key: string, hash: string, loop: boole
   mkdirSync(out, {recursive: true});
   const {width, height, duration} = probe(file);
 
-  ffmpeg(['-ss', String(Math.min(1, duration / 2)), '-i', file, '-frames:v', '1', '-vf', 'scale=-2:min(1080\\,ih)', '-q:v', '3', join(out, 'poster.jpg')]);
+  ffmpeg(['-ss', String(Math.min(1, duration / 2)), '-i', file, '-frames:v', '1', '-vf', `${SQUARE},scale=-2:min(1080\\,ih)`, '-q:v', '3', join(out, 'poster.jpg')]);
 
   if (loop) {
-    ffmpeg(['-i', file, '-an', '-vf', 'scale=-2:min(720\\,ih)', '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(out, 'loop.mp4')]);
+    ffmpeg(['-i', file, '-an', '-vf', `${SQUARE},scale=-2:min(720\\,ih)`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(out, 'loop.mp4')]);
   } else {
-    ffmpeg(['-i', file, '-vf', 'scale=-2:min(1080\\,ih)', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(FILM_CRF), '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', join(out, 'film.mp4')]);
+    ffmpeg(['-i', file, '-vf', `${SQUARE},scale=-2:min(1080\\,ih)`, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(FILM_CRF), '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', join(out, 'film.mp4')]);
     const rungs = HLS_LADDER.filter((r) => r.height <= height);
     if (rungs.length === 0) rungs.push({height, maxKbps: 1500});
-    const filter = `[0:v]split=${rungs.length}${rungs.map((_, i) => `[v${i}]`).join('')};` + rungs.map((r, i) => `[v${i}]scale=-2:${r.height}[o${i}]`).join(';');
+    const filter = `[0:v]${SQUARE},split=${rungs.length}${rungs.map((_, i) => `[v${i}]`).join('')};` + rungs.map((r, i) => `[v${i}]scale=-2:${r.height}[o${i}]`).join(';');
     const maps = rungs.flatMap((r, i) => ['-map', `[o${i}]`, '-map', '0:a?', `-c:v:${i}`, 'libx264', `-crf:v:${i}`, String(FILM_CRF), `-maxrate:v:${i}`, `${r.maxKbps}k`, `-bufsize:v:${i}`, `${r.maxKbps * 2}k`]);
     mkdirSync(join(out, 'hls'), {recursive: true});
     ffmpeg([

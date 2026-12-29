@@ -2,7 +2,7 @@
 
 import {useEffect, useRef} from 'react';
 import {caseStudies, type DrawerEntry} from '@/content/site';
-import {getVideo, hasImage, hasVideo, mediaUrl, videoLength} from '@/lib/media';
+import {getImage, getVideo, hasImage, hasVideo, mediaUrl, videoLength} from '@/lib/media';
 import {MediaImage} from '@/components/media/MediaImage';
 import {MediaVideo} from '@/components/media/MediaVideo';
 import {videoIntent} from '@/lib/videoPreload';
@@ -15,6 +15,8 @@ type Props = {
   onClose: () => void;
   onOpen: (slug: string) => void;
 };
+
+const isWide = (key: string) => hasImage(key) && getImage(key).width > getImage(key).height;
 
 /** D2 / L2 drawer for the intro and the case studies, built on the native <dialog> for focus trapping and Escape. */
 export function CaseDrawer({study, onClose, onOpen}: Props) {
@@ -121,15 +123,15 @@ export function CaseDrawer({study, onClose, onOpen}: Props) {
               {study.imageKeys && (
                 <div className={s.images}>
                   {study.imageKeys.map((key, i) => (
-                    <div key={key || i} className={s.image}>
+                    <div key={key || i} className={`${s.image} ${study.imageKeys?.every(isWide) ? s.imageWide : ''}`}>
                       {hasImage(key) ? (
                         <span className={h.slot}>
-                          <MediaImage mediaKey={key} alt={`${study.name} image ${i + 1}`} sizes="(min-width: 1100px) 400px, 50vw" />
+                          <MediaImage fill mediaKey={key} alt={`${study.name} image ${i + 1}`} sizes="(min-width: 1100px) 400px, 50vw" />
                         </span>
                       ) : (
                         <span className={h.slot} aria-hidden="true" />
                       )}
-                      <span className={`${h.tileLabel} ${h.mono}`}>{String(i + 1).padStart(3, '0')}</span>
+                      {!hasImage(key) && <span className={`${h.tileLabel} ${h.mono}`}>{String(i + 1).padStart(3, '0')}</span>}
                     </div>
                   ))}
                 </div>
