@@ -1089,9 +1089,20 @@
   .scene::after {
     background: linear-gradient(rgba(var(--bp-bg-rgb), 0.85), transparent 16%, transparent 42%, rgba(var(--bp-bg-rgb), var(--bp-veil)) 76%, var(--bp-bg) 98%);
   }
-  /* The headline takes the bottom of the tile, so Play sits above it. */
+  /* Play stacks above the headline, however many lines it wraps to. */
+  .vidOutline {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 16px;
+    padding: 0 16px 40px;
+  }
   .playCorner {
-    bottom: 140px;
+    position: relative;
+    left: auto;
+    bottom: auto;
+    flex: none;
     width: 60px;
     height: 60px;
   }
@@ -1103,11 +1114,9 @@
   }
   .overlay {
     display: block;
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    bottom: 40px;
+    position: relative;
     margin: 0;
+    text-align: left;
     font-weight: 400;
     font-size: 44px;
     line-height: 0.95;
