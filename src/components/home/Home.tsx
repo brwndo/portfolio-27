@@ -1,23 +1,25 @@
 'use client';
 
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
 import {Lightbox} from '@astryxdesign/core/Lightbox';
-import {caseStudies, highlights, profile} from '@/content/site';
-import {getVideo, hasVideo, mediaUrl} from '@/lib/media';
+import {caseEntry, caseStudies, highlights, introEntry, profile} from '@/content/site';
+import {warmVideo} from '@/lib/videoPreload';
 import {Hero} from './Hero';
 import {About, Contact, Highlights, highlightSource} from './Sections';
 import {CaseDrawer} from './CaseDrawer';
 import s from './home.module.css';
 
-const slugFromPath = (path: string) => path.match(/^\/work\/([^/]+)\/?$/)?.[1] ?? null;
+const INTRO = introEntry.slug;
+const pathOf = (slug: string) => (slug === INTRO ? introEntry.path : `/work/${slug}/`);
+const slugFromPath = (path: string) => (path.match(/^\/intro\/?$/) ? INTRO : (path.match(/^\/work\/([^/]+)\/?$/)?.[1] ?? null));
 
 /**
- * The whole one-page site. /work/<slug>/ renders the same page with that case
- * study's drawer open, so shared links land on the drawer.
+ * The whole one-page site. /work/<slug>/ and /intro/ render the same page with
+ * that drawer open, so shared links land on it.
  */
 export function Home({initialCase = null}: {initialCase?: string | null}) {
   const [openSlug, setOpenSlug] = useState<string | null>(initialCase);
-  const [lightbox, setLightbox] = useState<'intro' | number | null>(null);
+  const [lightbox, setLightbox] = useState<number | null>(null);
 
   useEffect(() => {
     const onPop = () => setOpenSlug(slugFromPath(window.location.pathname));
@@ -27,7 +29,7 @@ export function Home({initialCase = null}: {initialCase?: string | null}) {
 
   const openCase = useCallback((slug: string) => {
     setOpenSlug(slug);
-    const url = `/work/${slug}/`;
+    const url = pathOf(slug);
     if (window.location.pathname === url) return;
     if (slugFromPath(window.location.pathname)) {
       // Switching case studies inside the drawer: one Back still closes it.
@@ -47,10 +49,21 @@ export function Home({initialCase = null}: {initialCase?: string | null}) {
     }
   }, []);
 
-  const study = caseStudies.find((c) => c.slug === openSlug) ?? null;
+  const study = useMemo(() => {
+    if (openSlug === INTRO) return introEntry;
+    const found = caseStudies.find((c) => c.slug === openSlug);
+    return found ? caseEntry(found) : null;
+  }, [openSlug]);
+
+  // Once the page has settled, get the hero's films ready to start. No video loads yet.
+  useEffect(() => {
+    const warm = () => [introEntry, ...caseStudies.filter((c) => c.featured)].forEach((v) => void warmVideo(v.videoKey));
+    const timer = setTimeout(warm, 2500);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
-    document.title = study ? `${study.name} · ${profile.name}` : profile.name;
+    document.title = study && study !== introEntry ? `${study.name} · ${profile.name}` : profile.name;
   }, [study]);
 
   const galleryMedia = highlights.flatMap((h) => {
@@ -61,20 +74,12 @@ export function Home({initialCase = null}: {initialCase?: string | null}) {
 
   return (
     <main className={s.wrap}>
-      <Hero onOpenCase={openCase} onPlayIntro={() => setLightbox('intro')} />
+      <Hero onOpenCase={openCase} onPlayIntro={() => openCase(INTRO)} />
       <Highlights onOpen={(i) => setLightbox(i)} />
       <About />
       <Contact />
       <CaseDrawer study={study} onClose={closeCase} onOpen={openCase} />
 
-      {lightbox === 'intro' && hasVideo(profile.intro.mediaKey) && (
-        <Lightbox
-          isOpen
-          hasAutoPlay
-          onOpenChange={(open) => !open && setLightbox(null)}
-          media={{type: 'video', src: mediaUrl(getVideo(profile.intro.mediaKey).mp4), alt: 'Intro video'}}
-        />
-      )}
       {typeof lightbox === 'number' && galleryMedia.length > 0 && (
         <Lightbox
           isOpen

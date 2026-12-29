@@ -141,7 +141,7 @@ async function processVideo(file: string, key: string, hash: string, loop: boole
     ffmpeg([
       '-i', file, '-filter_complex', filter, ...maps,
       '-c:a', 'aac', '-b:a', '128k', '-pix_fmt', 'yuv420p', '-preset', 'slow', '-g', '48', '-keyint_min', '48', '-sc_threshold', '0',
-      '-f', 'hls', '-hls_time', '6', '-hls_playlist_type', 'vod', '-hls_segment_filename', join(out, 'hls/%v_%03d.ts'),
+      '-f', 'hls', '-hls_time', '3', '-hls_playlist_type', 'vod', '-hls_segment_filename', join(out, 'hls/%v_%03d.ts'),
       '-master_pl_name', 'master.m3u8', '-var_stream_map', rungs.map((_, i) => `v:${i},a:${i}`).join(' '),
       join(out, 'hls/%v.m3u8'),
     ]);

@@ -1,21 +1,22 @@
 'use client';
 
 import {useEffect, useRef} from 'react';
-import {caseStudies, type CaseStudy} from '@/content/site';
+import {caseStudies, type DrawerEntry} from '@/content/site';
 import {getVideo, hasImage, hasVideo, mediaUrl, videoLength} from '@/lib/media';
 import {MediaImage} from '@/components/media/MediaImage';
 import {MediaVideo} from '@/components/media/MediaVideo';
+import {videoIntent} from '@/lib/videoPreload';
 import {ArrowRightIcon, CloseIcon, PlayIcon} from './icons';
 import h from './home.module.css';
 import s from './drawer.module.css';
 
 type Props = {
-  study: CaseStudy | null;
+  study: DrawerEntry | null;
   onClose: () => void;
   onOpen: (slug: string) => void;
 };
 
-/** D2 / L2 case study drawer, built on the native <dialog> for focus trapping and Escape. */
+/** D2 / L2 drawer for the intro and the case studies, built on the native <dialog> for focus trapping and Escape. */
 export function CaseDrawer({study, onClose, onOpen}: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -57,7 +58,7 @@ export function CaseDrawer({study, onClose, onOpen}: Props) {
         <div className={s.inner}>
           <div className={`${s.top} ${h.mono}`}>
             <span className={h.muted}>
-              {study.name.toUpperCase()} · {study.index} / {String(total).padStart(3, '0')}
+              {study.index ? `${study.name.toUpperCase()} · ${study.index} / ${String(total).padStart(3, '0')}` : 'INTRO'}
             </span>
             <button type="button" className={s.close} onClick={onClose}>
               Close
@@ -68,7 +69,7 @@ export function CaseDrawer({study, onClose, onOpen}: Props) {
           <div ref={bodyRef} className={`${s.body} ${wide ? s.bodyWide : ''}`} tabIndex={-1} autoFocus>
             <div className={s.video} style={wide ? {aspectRatio: `${wide.width} / ${wide.height}`} : undefined}>
               {hasVideo(study.videoKey) ? (
-                <MediaVideo key={study.slug} mediaKey={study.videoKey} title={`${study.name} case study`} className={s.player} />
+                <MediaVideo key={study.slug} mediaKey={study.videoKey} title={study.index ? `${study.name} case study` : 'Intro video'} className={s.player} autoPlay />
               ) : (
                 <>
                   <span className={h.slot} aria-hidden="true" />
@@ -89,20 +90,18 @@ export function CaseDrawer({study, onClose, onOpen}: Props) {
                   <span>{study.tagline}</span>
                   <span>{videoLength(study.videoKey, study.duration)}</span>
                 </div>
-                <p className={s.idx} aria-hidden="true">
-                  {study.index}
-                </p>
+                {study.index && (
+                  <p className={s.idx} aria-hidden="true">
+                    {study.index}
+                  </p>
+                )}
                 <h2 id="cs-title" className={s.csTitle}>
                   {study.name}
                 </h2>
               </div>
 
               <div className={s.story}>
-                {[
-                  ['PROBLEM', study.problem],
-                  ['WHAT I DID', study.whatIDid],
-                  ['OUTCOME', study.outcome],
-                ].map(([label, text]) => (
+                {study.story.map(({label, text}) => (
                   <div key={label} className={s.storyRow}>
                     <span className={`${h.mono} ${h.muted}`}>{label}</span>
                     <p>{text}</p>
@@ -119,29 +118,32 @@ export function CaseDrawer({study, onClose, onOpen}: Props) {
                 ))}
               </div>
 
-              <div className={s.images}>
-                {(study.imageKeys?.length ? study.imageKeys : ['', '', '', '']).map((key, i) => (
-                  <div key={key || i} className={s.image}>
-                    {hasImage(key) ? (
-                      <span className={h.slot}>
-                        <MediaImage mediaKey={key} alt={`${study.name} image ${i + 1}`} sizes="(min-width: 1100px) 400px, 50vw" />
-                      </span>
-                    ) : (
-                      <span className={h.slot} aria-hidden="true" />
-                    )}
-                    <span className={`${h.tileLabel} ${h.mono}`}>{String(i + 1).padStart(3, '0')}</span>
-                  </div>
-                ))}
-              </div>
+              {study.imageKeys && (
+                <div className={s.images}>
+                  {study.imageKeys.map((key, i) => (
+                    <div key={key || i} className={s.image}>
+                      {hasImage(key) ? (
+                        <span className={h.slot}>
+                          <MediaImage mediaKey={key} alt={`${study.name} image ${i + 1}`} sizes="(min-width: 1100px) 400px, 50vw" />
+                        </span>
+                      ) : (
+                        <span className={h.slot} aria-hidden="true" />
+                      )}
+                      <span className={`${h.tileLabel} ${h.mono}`}>{String(i + 1).padStart(3, '0')}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
 
-              <nav aria-label="More case studies" className={s.more}>
-                <p className={`${h.mono} ${h.muted}`}>MORE CASE STUDIES</p>
+              <nav aria-label={study.index ? 'More case studies' : 'Case studies'} className={s.more}>
+                <p className={`${h.mono} ${h.muted}`}>{study.index ? 'MORE CASE STUDIES' : 'CASE STUDIES'}</p>
                 <div className={s.moreGrid}>
                   {others.map((c) => (
                     <a
                       key={c.slug}
                       href={`/work/${c.slug}/`}
                       className={s.moreLink}
+                      {...videoIntent(c.videoKey)}
                       onClick={(e) => {
                         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
                         e.preventDefault();

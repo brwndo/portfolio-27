@@ -54,15 +54,16 @@ const fragmentShader = /* glsl */ `
 type Options = {
   /** The scan is composed to fit this element and carries on past its edges. */
   frame: HTMLElement;
-  url: string;
+  /** The scan's GLB file. */
+  data: Promise<ArrayBuffer>;
   reducedMotion: boolean;
   signal: AbortSignal;
   onReady: () => void;
 };
 
 /** Mounts the point-cloud scene in `host` and returns a function that removes it. */
-export async function mountHeroPoints(host: HTMLElement, {frame, url, reducedMotion, signal, onReady}: Options): Promise<() => void> {
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
+export async function mountHeroPoints(host: HTMLElement, {frame, data, reducedMotion, signal, onReady}: Options): Promise<() => void> {
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await data, '');
   if (signal.aborted) return () => {};
 
   let geometry: BufferGeometry | undefined;

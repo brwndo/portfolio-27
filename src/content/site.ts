@@ -17,6 +17,22 @@ export const profile = {
   location: {label: 'Boulder, CO', lat: 40.015, lon: -105.2705},
 };
 
+/** What the drawer shows: a film with a write-up. The intro and every case study use it. */
+export type DrawerEntry = {
+  slug: string;
+  path: string;
+  name: string;
+  tagline: string;
+  /** Shown large above the name, for numbered entries. */
+  index?: string;
+  duration: string;
+  videoKey?: string;
+  story: {label: string; text: string}[];
+  facts: {label: string; value: string}[];
+  /** Leave out to show no image grid. */
+  imageKeys?: string[];
+};
+
 export type CaseStudy = {
   slug: string;
   index: string;
@@ -147,6 +163,43 @@ export const about = {
     {label: 'Tools', value: 'AI agents, Figma, Webflow'},
   ],
 };
+
+/** The intro's drawer: a short bio. [Draft from facts already on the site.] */
+export const introEntry: DrawerEntry = {
+  slug: 'intro',
+  path: '/intro/',
+  name: profile.name,
+  tagline: profile.role,
+  duration: profile.intro.duration,
+  videoKey: profile.intro.mediaKey,
+  story: [
+    {
+      label: 'BACKGROUND',
+      text: 'I’m a designer in Boulder, Colorado, working across brand and product. I’ve co-founded two startups, so I design like an owner. [About 30 words. How you got into design, and which two startups.]',
+    },
+    {
+      label: 'HOW I WORK',
+      text: 'I take products from rough idea to shipped, covering strategy, UX, UI and brand. AI speeds up the build, and I scope the design to the stage the company is in.',
+    },
+    {
+      label: 'NOW',
+      text: 'Product Design at Enertiv. [About 20 words. What you’re working on there, and the kind of work you want next.]',
+    },
+  ],
+  facts: about.facts,
+};
+
+/** A case study in the drawer's shape. Empty image keys show as open slots. */
+export const caseEntry = (c: CaseStudy): DrawerEntry => ({
+  ...c,
+  path: `/work/${c.slug}/`,
+  story: [
+    {label: 'PROBLEM', text: c.problem},
+    {label: 'WHAT I DID', text: c.whatIDid},
+    {label: 'OUTCOME', text: c.outcome},
+  ],
+  imageKeys: c.imageKeys?.length ? c.imageKeys : ['', '', '', ''],
+});
 
 export const contactLinks = [
   {label: 'hi@brandonarthur.xyz', href: 'mailto:hi@brandonarthur.xyz'},

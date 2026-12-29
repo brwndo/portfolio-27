@@ -3,6 +3,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {caseStudies, industries, outcomes, profile, skills, type CaseStudy} from '@/content/site';
 import {getVideo, hasVideo, mediaUrl, videoLength} from '@/lib/media';
+import {videoIntent} from '@/lib/videoPreload';
 import {Header} from './Header';
 import {HeroScene} from './HeroScene';
 import {ArrowDownIcon, PlayIcon} from './icons';
@@ -21,6 +22,7 @@ function CaseCard({study, onOpen}: {study: CaseStudy; onOpen: (slug: string) => 
     <a
       href={`/work/${study.slug}/`}
       className={s.case}
+      {...videoIntent(study.videoKey)}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
@@ -191,6 +193,7 @@ export function Hero({onOpenCase, onPlayIntro}: {onOpenCase: (slug: string) => v
         ref={tile}
         type="button"
         className={`${s.vid} ${s.vidOutline}`}
+        {...videoIntent(profile.intro.mediaKey)}
         onClick={introReady ? onPlayIntro : () => setSoon((n) => n + 1)}
         aria-label={`Play intro, ${introLength}`}>
         <span className={`${s.tileLabel} ${s.mono}`}>{profile.intro.label}</span>

@@ -306,6 +306,35 @@
   object-fit: cover;
 }
 
+/* Specific enough to win over the tablet and phone rules for the still. */
+.scene .scenePlaceholder {
+  position: absolute;
+  inset: 0;
+  filter: blur(14px);
+  opacity: 0.55;
+  transition: opacity 0.8s ease;
+}
+
+.scene[data-state='loading'] .scenePlaceholder {
+  animation: breathe 1.8s ease-in-out infinite alternate;
+}
+
+.scene:not([data-state='loading']) .scenePlaceholder {
+  opacity: 0;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene[data-state='loading'] .scenePlaceholder {
+    animation: none;
+  }
+}
+
 /* Fades the scene behind the header and the text column so they stay readable. */
 .scene::after {
   /* Right edge of the text column: three of the twelve columns. */
