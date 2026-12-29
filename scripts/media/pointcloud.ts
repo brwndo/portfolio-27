@@ -33,7 +33,7 @@ const col = Object.fromEntries(['x', 'y', 'z', 'red', 'green', 'blue'].map((k) =
   return [k, i];
 }));
 
-// Optional: alpha is 0 for background points and 128-255 for the figure, larger where its points are further apart.
+// Optional: alpha is 255 for points on the figure and 0 for the background.
 const alpha = props.indexOf('alpha');
 
 const yaw = (Number(yawArg) * Math.PI) / 180;

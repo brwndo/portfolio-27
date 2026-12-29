@@ -10,8 +10,11 @@ export type HeroView = {
   /** Vertical field of view, in degrees. */
   fov: number;
   pointSize: number;
-  /** Set when the cloud's alpha marks a figure (0 is background). Its points use this size and hide what is behind them. */
-  figureSize?: number;
+  /**
+   * Every point keeps one size on screen, whatever its distance. Needs a cloud whose alpha marks the figure (255)
+   * and the background (0), so the figure can hide what is behind it.
+   */
+  evenPoints?: boolean;
   /** How far points wander while idle. */
   drift: number;
 };
@@ -32,15 +35,15 @@ export const heroScenes = {
     src: '/scenes/hallway.glb',
     still: '/scenes/hallway.webp',
     placeholder:
-      'data:image/webp;base64,UklGRtABAABXRUJQVlA4WAoAAAAQAAAAJwAAFgAAQUxQSAoBAAARb6CgbSM3dgD2vvuPiIDC20GSPyUGuNn+uU0MjOAwgagYgZaHitK/I5YXoBe6w3Q553x2r7SB/1rAaQSWUfizQkT/FbZt2zBA9+4Xi8JbASgNhLLdqkWN0lqrzQvZ4RhlhFa4ZDmtALFhpQwaaGi1AND3lmmm3BlAQWY3ITMkOzT15Oqi0fw39y7Slew6ZIfY0vFP5lXQMM+dFcB3lo1PmooalY6JBh0uiTQuM6LZYIVxUyZfnmh+xyRF5fMfRS25HJdOuf+4sdtAUtCcGUL+2hrgq3S0yv2RswpfRKPbgHHtjEJMdD/scInd1pWtpM0lN6YyO4g7vEjE+XT9rMct5AT68Wiy9lLXAlZQOCCgAAAAkAUAnQEqKAAXAD6tQplJpiOiITVYDADAFYlnAM+gFF/MdPipjexmi9nxJNWKn5CajHvKvKwA/t4I+pv+5eWo/ptM2iMGfBEQkrF9jLuOTTn//bKGnBV64sOOES0/iwA9S7dfeIj/dA92WO5GS3XZ9dyDFXl8fovvoxKuy9N1IlSnnzmjxOW9ILiF1ZMTg3kaKmqPNOcuHbLzBMb0IAAAAA==',
+      'data:image/webp;base64,UklGRqIBAABXRUJQVlA4WAoAAAAQAAAAJwAAFgAAQUxQSAgBAAARb6C4bSQ1tT/mPYiIgAysK0dFyD4gZ9vbtilb5NoW6OXU67nn7LYBqQkIMAMEPzJATGgD0hPYGiHZJuQMEf1XmLYNo+6eYlbATHOm2dP2+tq/MDNlQQJmo61aMWD+DRX/1JALmFh46p8bR14oCxFN0stepdeVspDQJE0bylLBJH6C8X5ttYgCFj/BpNFyAUDeUYoHDYMC5AJgxxUrvwqi4AV20ngPKuzJp6bloMIkHdr+LCmFDrCH+p0HS+wdQey+blYsRe9Cgh1XSilISs4l2G7jKDAj74DurnH06CM5J+mj8c49UiQXgMdx65Ac4YPh8bpmZb5Q806/zi42KqVYjuzC58/meQVWUDggdAAAAPAEAJ0BKigAFwA+rUibSaYkoqE1WAgAwBWJZwAAPo88YK+mVVYYidemgMdoZo7RAAD+8zsqWeYMZ4pvoE+oTkPuNsunkFljh0dEHAfyPYAZpcdLRzD4o6+4J+JTVcw3XM3tI5kritxikOblunK6X8gKAAAA',
     view: {
-      target: [0.58, 1.44, 1.86],
+      target: [0.585, 1.5, 1.805],
       frame: {width: 0.95, height: 1.4},
       yaw: -0.07,
       pitch: 0.01,
       fov: 21.5,
-      pointSize: 0.0105,
-      figureSize: 0.0041,
+      pointSize: 0.0055,
+      evenPoints: true,
       drift: 0.0012,
     },
   },
