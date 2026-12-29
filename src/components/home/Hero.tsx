@@ -142,7 +142,7 @@ export function Hero({onOpenCase, onPlayIntro}: {onOpenCase: (slug: string) => v
     return () => clearTimeout(timer);
   }, [soon]);
   return (
-    <section id="top" className={`${s.hero} bp-dark`}>
+    <section id="top" className={s.hero}>
       <HeroScene src={profile.intro.scene} still={profile.intro.still} frame={tile} />
       <Header />
 

@@ -5,13 +5,14 @@
 /*
  * Brand tokens from the "Portfolio brand guidelines" (D8 dark, L1 light).
  * Both palettes share names, so components never branch on the mode.
- * .bp-dark keeps one area dark in both modes, such as the hero over its scan.
  */
 :root,
-:root[data-theme='dark'],
-.bp-dark {
+:root[data-theme='dark'] {
   color-scheme: dark;
   --bp-bg: #0a0a0a;
+  --bp-bg-rgb: 10, 10, 10;
+  /* How far the hero's scan fades behind text. */
+  --bp-veil: 0.85;
   --bp-surface-1: #121212;
   --bp-surface-2: #1b1b1b;
   --bp-surface-3: #262626;
@@ -21,6 +22,8 @@
   --bp-faint: #4a4a4a;
   --bp-ink: #f4f4f2;
   --bp-ink-muted: #8f8f8f;
+  /* Muted text with points moving behind it. */
+  --bp-ink-muted-strong: #a6a6a6;
   --bp-on-ink: #0a0a0a;
   --bp-on-signal: #f4f4f2;
   --bp-signal: #ff4a2e;
@@ -35,6 +38,8 @@
 :root[data-theme='light'] {
   color-scheme: light;
   --bp-bg: #f4f4f2;
+  --bp-bg-rgb: 244, 244, 242;
+  --bp-veil: 0.93;
   --bp-surface-1: #ebebe8;
   --bp-surface-2: #e3e3e0;
   --bp-surface-3: #d9d9d5;
@@ -44,6 +49,7 @@
   --bp-faint: #b8b8b3;
   --bp-ink: #0a0a0a;
   --bp-ink-muted: #6b6b6b;
+  --bp-ink-muted-strong: #555552;
   --bp-on-ink: #f4f4f2;
   --bp-on-signal: #ffffff;
   --bp-signal: #e63b1f;

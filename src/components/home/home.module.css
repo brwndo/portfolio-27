@@ -176,10 +176,10 @@
   gap: 20px;
 }
 
-/* A little lighter than usual, since points move behind this text. */
+/* Stronger than usual, since points move behind this text. */
 .copy,
 .panel {
-  --bp-ink-muted: #a6a6a6;
+  --bp-ink-muted: var(--bp-ink-muted-strong);
 }
 
 .rows {
@@ -285,7 +285,7 @@
 
 /* The tile is only an outline, so the hero's scene shows through. */
 .vidOutline {
-  border: 1px solid rgba(244, 244, 242, 0.35);
+  border: 1px solid color-mix(in srgb, var(--bp-ink) 35%, transparent);
   border-radius: 8px;
 }
 
@@ -306,7 +306,7 @@
   object-fit: cover;
 }
 
-/* Darkens the header and the text column so they stay readable over the points. */
+/* Fades the scene behind the header and the text column so they stay readable. */
 .scene::after {
   /* Right edge of the text column: three of the twelve columns. */
   --text-edge: calc(var(--gutter) + (100cqi - 2 * var(--gutter) - 48px) / 4);
@@ -314,8 +314,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(rgba(10, 10, 10, 0.85), transparent 16%, transparent 86%, var(--bp-bg)),
-    linear-gradient(90deg, rgba(10, 10, 10, 0.84) var(--text-edge), transparent calc(var(--text-edge) + 100px));
+    linear-gradient(rgba(var(--bp-bg-rgb), 0.85), transparent 16%, transparent 86%, var(--bp-bg)),
+    linear-gradient(90deg, rgba(var(--bp-bg-rgb), var(--bp-veil)) var(--text-edge), transparent calc(var(--text-edge) + 100px));
 }
 
 .play {
@@ -342,7 +342,7 @@
   transform: none;
   width: 72px;
   height: 72px;
-  background: rgba(10, 10, 10, 0.55);
+  background: rgba(var(--bp-bg-rgb), 0.55);
 }
 
 .vid:hover .playCorner {
@@ -365,11 +365,12 @@
 
 .vcap {
   position: absolute;
-  left: 100px;
-  right: 12px;
-  bottom: 44px;
-  color: var(--bp-on-signal);
-  text-shadow: 0 0 6px #0a0a0a, 0 0 2px #0a0a0a;
+  left: 96px;
+  bottom: 40px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(var(--bp-bg-rgb), 0.7);
+  color: var(--bp-ink);
 }
 
 .overlay {
@@ -947,8 +948,8 @@
   }
   .scene::after {
     background:
-      linear-gradient(rgba(10, 10, 10, 0.85), transparent 16%, transparent 60%, var(--bp-bg) 98%),
-      linear-gradient(270deg, rgba(10, 10, 10, 0.86) 50%, transparent 57%);
+      linear-gradient(rgba(var(--bp-bg-rgb), 0.85), transparent 16%, transparent 60%, var(--bp-bg) 98%),
+      linear-gradient(270deg, rgba(var(--bp-bg-rgb), var(--bp-veil)) 50%, transparent 57%);
   }
   .copy {
     padding: 8px 0 16px;
@@ -1029,7 +1030,7 @@
     object-position: 50% 50%;
   }
   .scene::after {
-    background: linear-gradient(rgba(10, 10, 10, 0.85), transparent 16%, transparent 42%, rgba(10, 10, 10, 0.8) 78%, var(--bp-bg) 98%);
+    background: linear-gradient(rgba(var(--bp-bg-rgb), 0.85), transparent 16%, transparent 42%, rgba(var(--bp-bg-rgb), var(--bp-veil)) 76%, var(--bp-bg) 98%);
   }
   /* The headline takes the bottom of the tile, so Play sits above it. */
   .playCorner {
@@ -1040,6 +1041,8 @@
   .vcap {
     left: 16px;
     bottom: 12px;
+    padding: 0;
+    background: none;
   }
   .overlay {
     display: block;
@@ -1052,7 +1055,7 @@
     font-size: 44px;
     line-height: 0.95;
     letter-spacing: -0.04em;
-    color: var(--bp-on-signal);
+    color: var(--bp-ink);
   }
   .copy {
     padding: 16px 0 0;
