@@ -31,6 +31,10 @@
 }
 
 .hero {
+  position: relative;
+  isolation: isolate;
+  background: var(--bp-bg);
+  color: var(--bp-ink);
   box-sizing: border-box;
   height: clamp(760px, 100svh, 1000px);
   display: grid;
@@ -172,6 +176,12 @@
   gap: 20px;
 }
 
+/* A little lighter than usual, since points move behind this text. */
+.copy,
+.panel {
+  --bp-ink-muted: #a6a6a6;
+}
+
 .rows {
   border-top: 1px solid var(--bp-line-strong);
 }
@@ -273,19 +283,19 @@
   text-align: left;
 }
 
-/* The scan is dark footage, so this tile keeps light text in both themes. */
-.vidScene {
-  cursor: default;
-  --bp-ink: #f4f4f2;
-  --bp-on-signal: #f4f4f2;
+/* The tile is only an outline, so the hero's scene shows through. */
+.vidOutline {
+  border: 1px solid rgba(244, 244, 242, 0.35);
+  border-radius: 8px;
 }
 
+/* Fills the hero, behind everything in it. */
 .scene {
   position: absolute;
   inset: 0;
+  z-index: -1;
   overflow: hidden;
-  border-radius: 8px;
-  background: #0d0d0f;
+  pointer-events: none;
 }
 
 .scene canvas,
@@ -296,36 +306,16 @@
   object-fit: cover;
 }
 
-/* Keeps the labels readable over bright points. */
+/* Darkens the header and the text column so they stay readable over the points. */
 .scene::after {
+  /* Right edge of the text column: three of the twelve columns. */
+  --text-edge: calc(var(--gutter) + (100cqi - 2 * var(--gutter) - 48px) / 4);
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgba(13, 13, 15, 0.7), transparent 14%, transparent 84%, rgba(13, 13, 15, 0.75));
-}
-
-.vidScene .vidGlow {
-  opacity: 0.3;
-}
-
-.vidGlow {
-  position: absolute;
-  inset: 0;
-  border-radius: 8px;
-  pointer-events: none;
-  background: linear-gradient(to top, rgba(var(--bp-signal-rgb), 0.9) 0%, rgba(var(--bp-signal-rgb), 0) 45%);
-}
-
-.grain {
-  position: absolute;
-  inset: 0;
-  border-radius: 8px;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-  mix-blend-mode: overlay;
-  opacity: 0.45;
-  mask-image: linear-gradient(to top, #000 0%, transparent 45%);
+  background:
+    linear-gradient(rgba(10, 10, 10, 0.85), transparent 16%, transparent 86%, var(--bp-bg)),
+    linear-gradient(90deg, rgba(10, 10, 10, 0.84) var(--text-edge), transparent calc(var(--text-edge) + 100px));
 }
 
 .play {
@@ -345,16 +335,41 @@
   transition: transform 0.2s ease;
 }
 
-.vid:hover .play {
+.playCorner {
+  left: 16px;
+  top: auto;
+  bottom: 16px;
+  transform: none;
+  width: 72px;
+  height: 72px;
+  background: rgba(10, 10, 10, 0.55);
+}
+
+.vid:hover .playCorner {
+  transform: scale(1.06);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.vid:hover .play:not(.playCorner) {
   transform: translate(-50%, -50%) scale(1.06);
 }
 
 .vcap {
   position: absolute;
-  left: 12px;
+  left: 100px;
   right: 12px;
-  bottom: 10px;
+  bottom: 44px;
   color: var(--bp-on-signal);
+  text-shadow: 0 0 6px #0a0a0a, 0 0 2px #0a0a0a;
 }
 
 .overlay {
@@ -922,6 +937,19 @@
     height: auto;
     aspect-ratio: 9 / 16;
   }
+  /* Ends just below the video tile, above the cards. */
+  .scene {
+    bottom: auto;
+    height: calc((100cqi - 80px) / 2 * 16 / 9 + 200px);
+  }
+  .scene img {
+    object-position: 80% 50%;
+  }
+  .scene::after {
+    background:
+      linear-gradient(rgba(10, 10, 10, 0.85), transparent 16%, transparent 60%, var(--bp-bg) 98%),
+      linear-gradient(270deg, rgba(10, 10, 10, 0.86) 50%, transparent 57%);
+  }
   .copy {
     padding: 8px 0 16px;
     min-height: auto;
@@ -994,8 +1022,24 @@
   .loc {
     margin-right: -4px;
   }
+  .scene {
+    height: calc((100cqi - 32px) * 16 / 9 + 140px);
+  }
+  .scene img {
+    object-position: 50% 50%;
+  }
   .scene::after {
-    background: linear-gradient(rgba(13, 13, 15, 0.7), transparent 14%, transparent 50%, rgba(13, 13, 15, 0.85) 88%);
+    background: linear-gradient(rgba(10, 10, 10, 0.85), transparent 16%, transparent 42%, rgba(10, 10, 10, 0.8) 78%, var(--bp-bg) 98%);
+  }
+  /* The headline takes the bottom of the tile, so Play sits above it. */
+  .playCorner {
+    bottom: 140px;
+    width: 60px;
+    height: 60px;
+  }
+  .vcap {
+    left: 16px;
+    bottom: 12px;
   }
   .overlay {
     display: block;

@@ -14,7 +14,7 @@ import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 
 /** Point on the scan the camera orbits: between the neon sign and the figure. */
 const TARGET = new Vector3(0.6, 1.4, -0.9);
-/** Meters of the scan that must stay in view, whatever shape the tile is. */
+/** Meters of the scan that must fit inside the frame element, whatever its shape. */
 const FRAME = {width: 2.3, height: 3.1};
 /** Resting angle, off to the left so the figure stands beside the neon face, not over it. */
 const YAW = -0.55;
@@ -51,10 +51,17 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-type Options = {url: string; reducedMotion: boolean; signal: AbortSignal; onReady: () => void};
+type Options = {
+  /** The scan is composed to fit this element and carries on past its edges. */
+  frame: HTMLElement;
+  url: string;
+  reducedMotion: boolean;
+  signal: AbortSignal;
+  onReady: () => void;
+};
 
 /** Mounts the point-cloud scene in `host` and returns a function that removes it. */
-export async function mountHeroPoints(host: HTMLElement, {url, reducedMotion, signal, onReady}: Options): Promise<() => void> {
+export async function mountHeroPoints(host: HTMLElement, {frame, url, reducedMotion, signal, onReady}: Options): Promise<() => void> {
   const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
   if (signal.aborted) return () => {};
 
@@ -103,19 +110,21 @@ export async function mountHeroPoints(host: HTMLElement, {url, reducedMotion, si
 
   const resize = () => {
     const {clientWidth: w, clientHeight: h} = host;
-    if (!w || !h) return;
+    const area = host.getBoundingClientRect();
+    const box = frame.getBoundingClientRect();
+    if (!w || !h || !box.width || !box.height) return;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    camera.aspect = box.width / box.height;
+    camera.setViewOffset(box.width, box.height, area.left - box.left, area.top - box.top, w, h);
     const tan = Math.tan((FOV * Math.PI) / 360);
     distance = Math.max(FRAME.height, FRAME.width / camera.aspect) / 2 / tan;
-    material.uniforms.uScale.value = (h * renderer.getPixelRatio()) / (2 * tan);
+    material.uniforms.uScale.value = (box.height * renderer.getPixelRatio()) / (2 * tan);
     draw();
   };
 
   // Draw only while the tile is on screen in a visible tab.
-  let frame = 0;
+  let raf = 0;
   let last = 0;
   let onScreen = false;
   const tick = (now: number) => {
@@ -127,13 +136,13 @@ export async function mountHeroPoints(host: HTMLElement, {url, reducedMotion, si
     eased.x += (pointer.x - eased.x) * ease;
     eased.y += (pointer.y - eased.y) * ease;
     draw();
-    frame = requestAnimationFrame(tick);
+    raf = requestAnimationFrame(tick);
   };
   const sync = () => {
-    cancelAnimationFrame(frame);
+    cancelAnimationFrame(raf);
     if (reducedMotion || !onScreen || document.hidden) return;
     last = performance.now();
-    frame = requestAnimationFrame(tick);
+    raf = requestAnimationFrame(tick);
   };
   const onPointer = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
@@ -148,13 +157,14 @@ export async function mountHeroPoints(host: HTMLElement, {url, reducedMotion, si
   });
   resize();
   sizes.observe(host);
+  sizes.observe(frame);
   visible.observe(host);
   document.addEventListener('visibilitychange', sync);
   if (!reducedMotion) window.addEventListener('pointermove', onPointer, {passive: true});
   onReady();
 
   return () => {
-    cancelAnimationFrame(frame);
+    cancelAnimationFrame(raf);
     sizes.disconnect();
     visible.disconnect();
     document.removeEventListener('visibilitychange', sync);

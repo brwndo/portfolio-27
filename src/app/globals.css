@@ -5,9 +5,11 @@
 /*
  * Brand tokens from the "Portfolio brand guidelines" (D8 dark, L1 light).
  * Both palettes share names, so components never branch on the mode.
+ * .bp-dark keeps one area dark in both modes, such as the hero over its scan.
  */
 :root,
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+.bp-dark {
   color-scheme: dark;
   --bp-bg: #0a0a0a;
   --bp-surface-1: #121212;

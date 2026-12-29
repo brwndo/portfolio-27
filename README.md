@@ -29,7 +29,7 @@ The script uses bundled ffmpeg and sharp, and AWS credentials from the standard 
 
 ### Hero point cloud
 
-Until the intro video is uploaded, the hero shows a 3D scan from `public/scenes/hero.glb` (small enough to live in git, with `hero.webp` as the no-WebGL fallback). To convert a new ASCII PLY scan, where the last number turns the scan so its front faces the camera:
+The hero's background is a 3D scan from `public/scenes/hero.glb`, composed around the video tile (small enough to live in git, with `hero.webp` as the no-WebGL fallback). To convert a new ASCII PLY scan, where the last number turns the scan so its front faces the camera:
 
 ```sh
 pnpm media:pointcloud ~/Scans/scan.ply public/scenes/hero.glb 136.2

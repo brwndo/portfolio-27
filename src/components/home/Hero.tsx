@@ -1,6 +1,6 @@
 'use client';
 
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {caseStudies, industries, outcomes, profile, skills, type CaseStudy} from '@/content/site';
 import {getVideo, hasVideo, mediaUrl} from '@/lib/media';
 import {Header} from './Header';
@@ -132,8 +132,17 @@ function StatsCard() {
 
 export function Hero({onOpenCase, onPlayIntro}: {onOpenCase: (slug: string) => void; onPlayIntro: () => void}) {
   const introReady = hasVideo(profile.intro.mediaKey);
+  const tile = useRef<HTMLButtonElement>(null);
+  // Until the intro video is uploaded, a click says so for a few seconds.
+  const [soon, setSoon] = useState(0);
+  useEffect(() => {
+    if (!soon) return;
+    const timer = setTimeout(() => setSoon(0), 3500);
+    return () => clearTimeout(timer);
+  }, [soon]);
   return (
-    <section id="top" className={s.hero}>
+    <section id="top" className={`${s.hero} bp-dark`}>
+      <HeroScene src={profile.intro.scene} still={profile.intro.still} frame={tile} />
       <Header />
 
       <div className={s.copy}>
@@ -178,27 +187,25 @@ export function Hero({onOpenCase, onPlayIntro}: {onOpenCase: (slug: string) => v
       </aside>
 
       <button
+        ref={tile}
         type="button"
-        className={`${s.vid} ${introReady ? '' : s.vidScene}`}
-        onClick={introReady ? onPlayIntro : undefined}
-        aria-disabled={!introReady}
-        aria-label={introReady ? `Play intro, ${profile.intro.duration}` : 'Intro video coming soon'}>
-        {introReady ? <Poster mediaKey={profile.intro.mediaKey} /> : <HeroScene src={profile.intro.scene} still={profile.intro.still} />}
-        <span className={s.vidGlow} aria-hidden="true" />
-        <span className={s.grain} aria-hidden="true" />
+        className={`${s.vid} ${s.vidOutline}`}
+        onClick={introReady ? onPlayIntro : () => setSoon((n) => n + 1)}
+        aria-label={`Play intro, ${profile.intro.duration}`}>
         <span className={`${s.tileLabel} ${s.mono}`}>{profile.intro.label}</span>
-        {introReady && (
-          <span className={s.play} aria-hidden="true">
-            <PlayIcon />
-          </span>
-        )}
+        <span className={`${s.play} ${s.playCorner}`} aria-hidden="true">
+          <PlayIcon />
+        </span>
         <span className={s.overlay} aria-hidden="true">
           {profile.headline[0]}
           <br />
           {profile.headline[1]}
         </span>
-        {introReady && <span className={`${s.vcap} ${s.mono}`}>Play / {profile.intro.duration}</span>}
+        <span className={`${s.vcap} ${s.mono}`}>{soon ? 'Video coming soon' : `Play / ${profile.intro.duration}`}</span>
       </button>
+      <p role="status" className={s.srOnly}>
+        {soon ? 'The intro video is coming soon.' : ''}
+      </p>
 
       <div className={s.cases}>
         <div className={s.list}>

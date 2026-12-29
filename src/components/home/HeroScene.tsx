@@ -1,10 +1,10 @@
 'use client';
 
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState, type RefObject} from 'react';
 import s from './home.module.css';
 
-/** Point-cloud scan shown in the hero until the intro video is uploaded. */
-export function HeroScene({src, still}: {src: string; still: string}) {
+/** Point-cloud scan behind the whole hero, composed around the `frame` element. */
+export function HeroScene({src, still, frame}: {src: string; still: string; frame: RefObject<HTMLElement | null>}) {
   const host = useRef<HTMLSpanElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'still'>('loading');
 
@@ -22,6 +22,7 @@ export function HeroScene({src, still}: {src: string; still: string}) {
     import('./heroPoints')
       .then(({mountHeroPoints}) =>
         mountHeroPoints(el, {
+          frame: frame.current ?? el,
           url: src,
           reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
           signal: abort.signal,
@@ -34,7 +35,7 @@ export function HeroScene({src, still}: {src: string; still: string}) {
       abort.abort();
       unmount?.();
     };
-  }, [src]);
+  }, [src, frame]);
 
   return (
     <span ref={host} className={s.scene} data-state={state} aria-hidden="true">
