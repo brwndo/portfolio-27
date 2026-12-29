@@ -3,8 +3,9 @@
 import {useEffect, useRef, useState} from 'react';
 import {caseStudies, industries, outcomes, profile, skills, type CaseStudy} from '@/content/site';
 import {heroScenes} from '@/content/heroScenes';
-import {getVideo, hasVideo, mediaUrl, videoLength} from '@/lib/media';
+import {getVideo, hasImage, hasVideo, mediaUrl, videoLength} from '@/lib/media';
 import {videoIntent} from '@/lib/videoPreload';
+import {MediaImage} from '@/components/media/MediaImage';
 import {Header} from './Header';
 import {HeroScene} from './HeroScene';
 import {ArrowDownIcon, PlayIcon} from './icons';
@@ -32,7 +33,7 @@ function CaseCard({study, onOpen}: {study: CaseStudy; onOpen: (slug: string) => 
       <span className={s.cth}>
         <Poster mediaKey={study.videoKey} />
         <span className={s.cov} aria-hidden="true">
-          <span className={s.logo}>{study.logoLabel}</span>
+          {hasImage(study.coverKey) ? <MediaImage fill mediaKey={study.coverKey} alt="" sizes="200px" /> : <span className={s.logo}>{study.logoLabel}</span>}
         </span>
       </span>
       <span className={s.ctx}>

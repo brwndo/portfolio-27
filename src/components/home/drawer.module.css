@@ -193,6 +193,10 @@
   aspect-ratio: 3 / 4;
 }
 
+.imageWide {
+  aspect-ratio: 3 / 2;
+}
+
 .more {
   display: flex;
   flex-direction: column;

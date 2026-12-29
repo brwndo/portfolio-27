@@ -49,6 +49,8 @@ export type CaseStudy = {
   facts: {label: string; value: string}[];
   /** Media keys from media/manifest.json, once uploaded. */
   videoKey?: string;
+  /** Upright image on the homepage card. */
+  coverKey?: string;
   imageKeys?: string[];
   /** Shown as a card on the homepage. */
   featured: boolean;
@@ -62,6 +64,8 @@ export const caseStudies: CaseStudy[] = [
     tagline: 'Web3 community management',
     duration: '2:40',
     videoKey: PLACEHOLDER_VIDEO,
+    coverKey: 'work/openpage/cover',
+    imageKeys: ['work/openpage/01', 'work/openpage/02', 'work/openpage/03', 'work/openpage/04'],
     logoLabel: 'OpenPage logo',
     problem: '[About 40 words. What was broken, for whom, and why it mattered to the business.]',
     whatIDid: '[About 60 words. The key decisions you made, and where your brand background changed the outcome.]',
@@ -81,6 +85,8 @@ export const caseStudies: CaseStudy[] = [
     tagline: '[One-line description]',
     duration: '3:00',
     videoKey: PLACEHOLDER_VIDEO,
+    coverKey: 'work/radar-relay/cover',
+    imageKeys: ['work/radar-relay/01', 'work/radar-relay/02', 'work/radar-relay/03', 'work/radar-relay/04'],
     logoLabel: 'Radar Relay logo',
     problem: '[About 40 words. What was broken, for whom, and why it mattered to the business.]',
     whatIDid: '[About 60 words. The key decisions you made, and where your brand background changed the outcome.]',
@@ -100,6 +106,7 @@ export const caseStudies: CaseStudy[] = [
     tagline: '[One-line description]',
     duration: '2:15',
     videoKey: PLACEHOLDER_VIDEO,
+    imageKeys: ['work/newform/01', 'work/newform/02', 'work/newform/03', 'work/newform/04'],
     logoLabel: 'Newform logo',
     problem: '[About 40 words. What was broken, for whom, and why it mattered to the business.]',
     whatIDid: '[About 60 words. The key decisions you made, and where your brand background changed the outcome.]',
@@ -142,17 +149,17 @@ export type Highlight = {
 };
 
 // Order and sizes follow the D8 bento: the first and last items are the large tiles.
-// [Check each kind and industry: these were guessed from the client names.]
+// [Check each kind and industry: these come from the names and the work shown.]
 export const highlights: Highlight[] = [
-  {client: 'Sparkswap', industry: 'Web3 / crypto', kind: 'product'},
-  {client: 'Laser Wallet', industry: 'Web3 / crypto', kind: 'product'},
-  {client: 'Webflow', industry: 'Dev tools', kind: 'product'},
-  {client: 'Pulse AI', industry: '[Industry]', kind: 'product'},
-  {client: 'Codelab 303', industry: '[Industry]', kind: 'brand'},
-  {client: 'Maiven Energy', industry: 'Energy', kind: 'brand'},
-  {client: 'Avicast', industry: '[Industry]', kind: 'product'},
-  {client: 'Palaidin', industry: '[Industry]', kind: 'brand'},
-  {client: 'New Belgium', industry: 'Food + beverage', kind: 'brand'},
+  {client: 'Sparkswap', industry: 'Web3 / crypto', kind: 'product', mediaKey: 'highlights/sparkswap'},
+  {client: 'Laser Wallet', industry: 'Web3 / crypto', kind: 'product', mediaKey: 'highlights/laser'},
+  {client: 'Webflow', industry: 'Dev tools', kind: 'product', mediaKey: 'highlights/webflow'},
+  {client: 'Pulse AI', industry: 'Team performance', kind: 'product', mediaKey: 'highlights/pulse'},
+  {client: 'Codelab 303', industry: 'Creative development', kind: 'brand', mediaKey: 'highlights/codelab'},
+  {client: 'Maiven Energy', industry: 'Energy', kind: 'brand', mediaKey: 'highlights/maiven'},
+  {client: 'Avicast', industry: 'Avalanche safety', kind: 'product', mediaKey: 'highlights/avicast'},
+  {client: 'Palaidin', industry: 'Fraud protection', kind: 'brand', mediaKey: 'highlights/palaidin'},
+  {client: 'New Belgium', industry: 'Food + beverage', kind: 'brand', mediaKey: 'highlights/new-belgium'},
 ];
 
 export const about = {
@@ -189,6 +196,7 @@ export const introEntry: DrawerEntry = {
     },
   ],
   facts: about.facts,
+  imageKeys: ['about/portrait', 'about/at-work'],
 };
 
 /** A case study in the drawer's shape. Empty image keys show as open slots. */

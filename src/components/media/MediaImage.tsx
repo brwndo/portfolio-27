@@ -7,9 +7,11 @@ type Props = {
   sizes?: string;
   priority?: boolean;
   className?: string;
+  /** Fill and crop to the parent box instead of keeping the image's shape. */
+  fill?: boolean;
 };
 
-export function MediaImage({mediaKey, alt, sizes = '100vw', priority = false, className}: Props) {
+export function MediaImage({mediaKey, alt, sizes = '100vw', priority = false, className, fill = false}: Props) {
   const img = getImage(mediaKey);
   const fallback = mediaUrl(`${img.base}.${img.widths.at(-1)}.webp`);
   return (
@@ -27,7 +29,8 @@ export function MediaImage({mediaKey, alt, sizes = '100vw', priority = false, cl
         className={className}
         style={{
           width: '100%',
-          height: 'auto',
+          height: fill ? '100%' : 'auto',
+          objectFit: fill ? 'cover' : undefined,
           backgroundImage: `url(${img.placeholder})`,
           backgroundSize: 'cover',
         }}
