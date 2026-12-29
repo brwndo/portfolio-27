@@ -27,6 +27,16 @@ Then use the key in a page: `<MediaImage mediaKey="work/acme/hero" alt="..." />`
 
 The script uses bundled ffmpeg and sharp, and AWS credentials from the standard `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` env vars or an `AWS_PROFILE`. It uploads to `s3://brawndo-media` with content-hashed names and immutable cache headers.
 
+### Hero point cloud
+
+Until the intro video is uploaded, the hero shows a 3D scan from `public/scenes/hero.glb` (small enough to live in git, with `hero.webp` as the no-WebGL fallback). To convert a new ASCII PLY scan, where the last number turns the scan so its front faces the camera:
+
+```sh
+pnpm media:pointcloud ~/Scans/scan.ply public/scenes/hero.glb 136.2
+```
+
+Camera angle, framing and point size are constants at the top of `src/components/home/heroPoints.ts`.
+
 ## Deploy
 
 Pushing to `main` runs `.github/workflows/deploy.yml`: build, sync `out/` to `s3://brawndo-site`, invalidate CloudFront `E1878IY1655HZ7`. Pull requests build and typecheck only. The workflow needs repository secrets `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.

@@ -8,7 +8,8 @@ export const profile = {
   why: 'I’ve co-founded two startups, so I design like an owner. I take products from rough idea to shipped, covering strategy, UX, UI and brand, with AI speeding up the build. You get fewer handoffs, faster decisions and one cohesive product.',
   status: 'Product Design @ Enertiv',
   focus: 'Product + brand',
-  intro: {label: 'Intro', duration: '1:30', mediaKey: 'intro'},
+  // The scan in public/scenes stands in until the intro video is uploaded.
+  intro: {label: 'Intro', duration: '1:30', mediaKey: 'intro', scene: '/scenes/hero.glb', still: '/scenes/hero.webp'},
   // Shown in the header with its live weather.
   location: {label: 'Boulder, CO', lat: 40.015, lon: -105.2705},
 };

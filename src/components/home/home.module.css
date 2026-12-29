@@ -273,6 +273,41 @@
   text-align: left;
 }
 
+/* The scan is dark footage, so this tile keeps light text in both themes. */
+.vidScene {
+  cursor: default;
+  --bp-ink: #f4f4f2;
+  --bp-on-signal: #f4f4f2;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #0d0d0f;
+}
+
+.scene canvas,
+.scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Keeps the labels readable over bright points. */
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(13, 13, 15, 0.7), transparent 14%, transparent 84%, rgba(13, 13, 15, 0.75));
+}
+
+.vidScene .vidGlow {
+  opacity: 0.3;
+}
+
 .vidGlow {
   position: absolute;
   inset: 0;
@@ -958,6 +993,9 @@
   }
   .loc {
     margin-right: -4px;
+  }
+  .scene::after {
+    background: linear-gradient(rgba(13, 13, 15, 0.7), transparent 14%, transparent 50%, rgba(13, 13, 15, 0.85) 88%);
   }
   .overlay {
     display: block;

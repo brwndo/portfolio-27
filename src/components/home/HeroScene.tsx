@@ -1,0 +1,44 @@
+'use client';
+
+import {useEffect, useRef, useState} from 'react';
+import s from './home.module.css';
+
+/** Point-cloud scan shown in the hero until the intro video is uploaded. */
+export function HeroScene({src, still}: {src: string; still: string}) {
+  const host = useRef<HTMLSpanElement>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'still'>('loading');
+
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const abort = new AbortController();
+    let unmount: (() => void) | undefined;
+    const saveData = (navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData;
+    if (saveData) {
+      setState('still');
+      return;
+    }
+    // three.js loads on its own, so it never holds up the rest of the page.
+    import('./heroPoints')
+      .then(({mountHeroPoints}) =>
+        mountHeroPoints(el, {
+          url: src,
+          reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+          signal: abort.signal,
+          onReady: () => setState('ready'),
+        }),
+      )
+      .then((stop) => (abort.signal.aborted ? stop() : (unmount = stop)))
+      .catch(() => !abort.signal.aborted && setState('still'));
+    return () => {
+      abort.abort();
+      unmount?.();
+    };
+  }, [src]);
+
+  return (
+    <span ref={host} className={s.scene} data-state={state} aria-hidden="true">
+      {state === 'still' && <img src={still} alt="" />}
+    </span>
+  );
+}

@@ -4,6 +4,7 @@ import {useState} from 'react';
 import {caseStudies, industries, outcomes, profile, skills, type CaseStudy} from '@/content/site';
 import {getVideo, hasVideo, mediaUrl} from '@/lib/media';
 import {Header} from './Header';
+import {HeroScene} from './HeroScene';
 import {ArrowDownIcon, PlayIcon} from './icons';
 import s from './home.module.css';
 
@@ -178,23 +179,25 @@ export function Hero({onOpenCase, onPlayIntro}: {onOpenCase: (slug: string) => v
 
       <button
         type="button"
-        className={s.vid}
+        className={`${s.vid} ${introReady ? '' : s.vidScene}`}
         onClick={introReady ? onPlayIntro : undefined}
         aria-disabled={!introReady}
         aria-label={introReady ? `Play intro, ${profile.intro.duration}` : 'Intro video coming soon'}>
-        <Poster mediaKey={profile.intro.mediaKey} />
+        {introReady ? <Poster mediaKey={profile.intro.mediaKey} /> : <HeroScene src={profile.intro.scene} still={profile.intro.still} />}
         <span className={s.vidGlow} aria-hidden="true" />
         <span className={s.grain} aria-hidden="true" />
         <span className={`${s.tileLabel} ${s.mono}`}>{profile.intro.label}</span>
-        <span className={s.play} aria-hidden="true">
-          <PlayIcon />
-        </span>
+        {introReady && (
+          <span className={s.play} aria-hidden="true">
+            <PlayIcon />
+          </span>
+        )}
         <span className={s.overlay} aria-hidden="true">
           {profile.headline[0]}
           <br />
           {profile.headline[1]}
         </span>
-        <span className={`${s.vcap} ${s.mono}`}>Play / {profile.intro.duration}</span>
+        {introReady && <span className={`${s.vcap} ${s.mono}`}>Play / {profile.intro.duration}</span>}
       </button>
 
       <div className={s.cases}>
