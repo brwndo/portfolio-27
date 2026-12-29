@@ -31,13 +31,13 @@ The script uses bundled ffmpeg and sharp, and AWS credentials from the standard 
 
 ### Hero point cloud
 
-The hero's background is a 3D scan from `public/scenes/hero.glb`, composed around the video tile (small enough to live in git, with `hero.webp` as the no-WebGL fallback). To convert a new ASCII PLY scan, where the last number turns the scan so its front faces the camera:
+The hero's background is a point cloud composed around the video tile. Two live in `public/scenes`, small enough for git, each with a `.webp` fallback for browsers without WebGL: `hallway`, a portrait made from a photo, and `hero`, the 3D scan. `profile.intro.scene` in `src/content/site.ts` picks one: `'hallway'` or `'scan'`. To convert a new ASCII PLY scan, where the last number turns the scan so its front faces the camera:
 
 ```sh
 pnpm media:pointcloud ~/Scans/scan.ply public/scenes/hero.glb 136.2
 ```
 
-Camera angle, framing and point size are constants at the top of `src/components/home/heroPoints.ts`.
+Camera angle, framing and point size are set per cloud in `src/content/heroScenes.ts`.
 
 ## Deploy
 

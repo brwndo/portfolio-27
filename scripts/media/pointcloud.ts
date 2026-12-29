@@ -33,12 +33,15 @@ const col = Object.fromEntries(['x', 'y', 'z', 'red', 'green', 'blue'].map((k) =
   return [k, i];
 }));
 
+// Optional: alpha is 0 for background points and 128-255 for the figure, larger where its points are further apart.
+const alpha = props.indexOf('alpha');
+
 const yaw = (Number(yawArg) * Math.PI) / 180;
 const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
 const points = lines.slice(end + 1, end + 1 + count).map((line) => {
   const v = line.trim().split(/\s+/).map(Number);
   const [x, y, z] = [v[col.x], v[col.y], v[col.z]];
-  return {p: [x * cos + z * sin, y, z * cos - x * sin], c: [v[col.red], v[col.green], v[col.blue]]};
+  return {p: [x * cos + z * sin, y, z * cos - x * sin], c: [v[col.red], v[col.green], v[col.blue], alpha < 0 ? 255 : v[alpha]]};
 }).filter(({p}) => p.every(Number.isFinite));
 
 const percentile = (axis: number, q: number) => points.map(({p}) => p[axis]).sort((a, b) => a - b)[Math.floor(q * (points.length - 1))];
@@ -65,7 +68,7 @@ const sorted = points.map((pt) => ({...pt, m: morton(pt.p)})).sort((a, b) => a.m
 const doc = new Document();
 const buffer = doc.createBuffer();
 const position = doc.createAccessor().setType('VEC3').setArray(new Float32Array(sorted.flatMap(({p}) => p))).setBuffer(buffer);
-const color = doc.createAccessor().setType('VEC4').setNormalized(true).setArray(new Uint8Array(sorted.flatMap(({c}) => [...c, 255]))).setBuffer(buffer);
+const color = doc.createAccessor().setType('VEC4').setNormalized(true).setArray(new Uint8Array(sorted.flatMap(({c}) => c))).setBuffer(buffer);
 const prim = doc.createPrimitive().setMode(0).setAttribute('POSITION', position).setAttribute('COLOR_0', color);
 doc.createScene().addChild(doc.createNode('scan').setMesh(doc.createMesh('scan').addPrimitive(prim)));
 

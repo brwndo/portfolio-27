@@ -289,6 +289,13 @@
   border-radius: 8px;
 }
 
+/* Points run behind this label, so it gets the same backing as the caption. */
+.vidOutline .tileLabel {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(var(--bp-bg-rgb), 0.7);
+}
+
 /* Fills the hero, behind everything in it. */
 .scene {
   position: absolute;

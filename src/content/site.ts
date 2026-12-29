@@ -1,5 +1,7 @@
 // Site copy and data. Text in [brackets] is placeholder copy from the mockups.
 
+import type {heroScenes} from './heroScenes';
+
 // Stands in for the intro and every case study film. Swap a video by giving its entry its own key.
 const PLACEHOLDER_VIDEO = 'work/rune/walkthrough';
 
@@ -11,8 +13,8 @@ export const profile = {
   why: 'I’ve co-founded two startups, so I design like an owner. I take products from rough idea to shipped, covering strategy, UX, UI and brand, with AI speeding up the build. You get fewer handoffs, faster decisions and one cohesive product.',
   status: 'Product Design @ Enertiv',
   focus: 'Product + brand',
-  // `scene` is the scan behind the hero; `still` replaces it where 3D can't run.
-  intro: {label: 'Intro', duration: '1:30', mediaKey: PLACEHOLDER_VIDEO, scene: '/scenes/hero.glb', still: '/scenes/hero.webp'},
+  // `scene` is the point cloud behind the hero: 'hallway' or 'scan' (see heroScenes.ts).
+  intro: {label: 'Intro', duration: '1:30', mediaKey: PLACEHOLDER_VIDEO, scene: 'hallway' as keyof typeof heroScenes},
   // Shown in the header with its live weather.
   location: {label: 'Boulder, CO', lat: 40.015, lon: -105.2705},
 };

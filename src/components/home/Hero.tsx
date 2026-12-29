@@ -2,6 +2,7 @@
 
 import {useEffect, useRef, useState} from 'react';
 import {caseStudies, industries, outcomes, profile, skills, type CaseStudy} from '@/content/site';
+import {heroScenes} from '@/content/heroScenes';
 import {getVideo, hasVideo, mediaUrl, videoLength} from '@/lib/media';
 import {videoIntent} from '@/lib/videoPreload';
 import {Header} from './Header';
@@ -145,7 +146,7 @@ export function Hero({onOpenCase, onPlayIntro}: {onOpenCase: (slug: string) => v
   }, [soon]);
   return (
     <section id="top" className={s.hero}>
-      <HeroScene src={profile.intro.scene} still={profile.intro.still} frame={tile} />
+      <HeroScene cloud={heroScenes[profile.intro.scene]} frame={tile} />
       <Header />
 
       <div className={s.copy}>
