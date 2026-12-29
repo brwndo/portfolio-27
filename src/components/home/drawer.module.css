@@ -273,3 +273,20 @@
 .body:focus {
   outline: none;
 }
+
+/* Wide film: full width on top, uncropped, with the write-up below. */
+.bodyWide {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 24px;
+}
+
+.bodyWide .video {
+  position: relative;
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+
+.bodyWide .player {
+  object-fit: contain;
+}

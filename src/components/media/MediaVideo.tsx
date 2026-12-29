@@ -31,7 +31,8 @@ export function MediaVideo({mediaKey, title, className}: Props) {
         el.src = mediaUrl(video.mp4);
         return;
       }
-      hls = new Hls({capLevelToPlayerSize: true});
+      // Stay about a minute ahead, so long films don't download in full.
+      hls = new Hls({capLevelToPlayerSize: true, maxBufferLength: 30, maxMaxBufferLength: 60});
       hls.loadSource(src);
       hls.attachMedia(el);
     });

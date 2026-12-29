@@ -25,6 +25,8 @@ pnpm media:add ~/Exports/tile-03.mov highlights/tile-03 --loop  # muted gallery 
 
 Then use the key in a page: `<MediaImage mediaKey="work/acme/hero" alt="..." />`, `<MediaVideo mediaKey="intro" title="..." />`, `<LoopVideo mediaKey="highlights/tile-03" alt="..." />`.
 
+Add `--no-upload` to only encode into `media/_work`.
+
 The script uses bundled ffmpeg and sharp, and AWS credentials from the standard `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` env vars or an `AWS_PROFILE`. It uploads to `s3://brawndo-media` with content-hashed names and immutable cache headers.
 
 ### Hero point cloud

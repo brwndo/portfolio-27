@@ -36,6 +36,10 @@ export function CaseDrawer({study, onClose, onOpen}: Props) {
   const total = caseStudies.length;
   const others = study ? caseStudies.filter((c) => c.slug !== study.slug) : [];
 
+  // Wide films, such as screen recordings, run across the top instead of being cropped to 9:16.
+  const film = hasVideo(study?.videoKey) ? getVideo(study.videoKey) : null;
+  const wide = film && film.width > film.height ? film : null;
+
   return (
     <dialog
       ref={ref}
@@ -61,8 +65,8 @@ export function CaseDrawer({study, onClose, onOpen}: Props) {
             </button>
           </div>
 
-          <div ref={bodyRef} className={s.body} tabIndex={-1} autoFocus>
-            <div className={s.video}>
+          <div ref={bodyRef} className={`${s.body} ${wide ? s.bodyWide : ''}`} tabIndex={-1} autoFocus>
+            <div className={s.video} style={wide ? {aspectRatio: `${wide.width} / ${wide.height}`} : undefined}>
               {hasVideo(study.videoKey) ? (
                 <MediaVideo mediaKey={study.videoKey} title={`${study.name} case study`} className={s.player} />
               ) : (
