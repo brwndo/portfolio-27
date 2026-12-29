@@ -2,7 +2,7 @@
 
 import {useEffect, useRef} from 'react';
 import {caseStudies, type CaseStudy} from '@/content/site';
-import {getVideo, hasImage, hasVideo, mediaUrl} from '@/lib/media';
+import {getVideo, hasImage, hasVideo, mediaUrl, videoLength} from '@/lib/media';
 import {MediaImage} from '@/components/media/MediaImage';
 import {MediaVideo} from '@/components/media/MediaVideo';
 import {ArrowRightIcon, CloseIcon, PlayIcon} from './icons';
@@ -68,7 +68,7 @@ export function CaseDrawer({study, onClose, onOpen}: Props) {
           <div ref={bodyRef} className={`${s.body} ${wide ? s.bodyWide : ''}`} tabIndex={-1} autoFocus>
             <div className={s.video} style={wide ? {aspectRatio: `${wide.width} / ${wide.height}`} : undefined}>
               {hasVideo(study.videoKey) ? (
-                <MediaVideo mediaKey={study.videoKey} title={`${study.name} case study`} className={s.player} />
+                <MediaVideo key={study.slug} mediaKey={study.videoKey} title={`${study.name} case study`} className={s.player} />
               ) : (
                 <>
                   <span className={h.slot} aria-hidden="true" />
@@ -77,7 +77,7 @@ export function CaseDrawer({study, onClose, onOpen}: Props) {
                   </span>
                   <span className={`${s.playBar} ${h.mono}`} aria-hidden="true">
                     <span>Video coming soon</span>
-                    <span>{study.duration}</span>
+                    <span>{videoLength(study.videoKey, study.duration)}</span>
                   </span>
                 </>
               )}
@@ -87,7 +87,7 @@ export function CaseDrawer({study, onClose, onOpen}: Props) {
               <div className={s.titleBlock}>
                 <div className={`${s.meta} ${h.mono} ${h.muted}`}>
                   <span>{study.tagline}</span>
-                  <span>{study.duration}</span>
+                  <span>{videoLength(study.videoKey, study.duration)}</span>
                 </div>
                 <p className={s.idx} aria-hidden="true">
                   {study.index}
@@ -152,7 +152,7 @@ export function CaseDrawer({study, onClose, onOpen}: Props) {
                       </span>
                       <span className={s.moreText}>
                         <span className={`${h.mono} ${h.muted}`}>
-                          {c.index} · {c.duration}
+                          {c.index} · {videoLength(c.videoKey, c.duration)}
                         </span>
                         <span>{c.name}</span>
                       </span>

@@ -51,3 +51,10 @@ export function srcSet(entry: ImageEntry, format: 'avif' | 'webp'): string {
 
 export const hasImage = (key?: string): key is string => !!key && key in data.images;
 export const hasVideo = (key?: string): key is string => !!key && key in data.videos;
+
+/** Real length of an uploaded video as m:ss, or the fallback until there is one. */
+export function videoLength(key: string | undefined, fallback: string): string {
+  if (!hasVideo(key)) return fallback;
+  const total = data.videos[key].durationSeconds;
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}

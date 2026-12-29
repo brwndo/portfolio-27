@@ -1,5 +1,8 @@
 // Site copy and data. Text in [brackets] is placeholder copy from the mockups.
 
+// Stands in for the intro and every case study film. Swap a video by giving its entry its own key.
+const PLACEHOLDER_VIDEO = 'work/rune/walkthrough';
+
 export const profile = {
   name: 'Brandon Arthur',
   role: 'Forward deployed designer',
@@ -9,7 +12,7 @@ export const profile = {
   status: 'Product Design @ Enertiv',
   focus: 'Product + brand',
   // `scene` is the scan behind the hero; `still` replaces it where 3D can't run.
-  intro: {label: 'Intro', duration: '1:30', mediaKey: 'intro', scene: '/scenes/hero.glb', still: '/scenes/hero.webp'},
+  intro: {label: 'Intro', duration: '1:30', mediaKey: PLACEHOLDER_VIDEO, scene: '/scenes/hero.glb', still: '/scenes/hero.webp'},
   // Shown in the header with its live weather.
   location: {label: 'Boulder, CO', lat: 40.015, lon: -105.2705},
 };
@@ -19,6 +22,7 @@ export type CaseStudy = {
   index: string;
   name: string;
   tagline: string;
+  /** Shown until there is a video; then its real length is. */
   duration: string;
   logoLabel: string;
   problem: string;
@@ -39,6 +43,7 @@ export const caseStudies: CaseStudy[] = [
     name: 'OpenPage',
     tagline: 'Web3 community management',
     duration: '2:40',
+    videoKey: PLACEHOLDER_VIDEO,
     logoLabel: 'OpenPage logo',
     problem: '[About 40 words. What was broken, for whom, and why it mattered to the business.]',
     whatIDid: '[About 60 words. The key decisions you made, and where your brand background changed the outcome.]',
@@ -57,6 +62,7 @@ export const caseStudies: CaseStudy[] = [
     name: 'Radar Relay',
     tagline: '[One-line description]',
     duration: '3:00',
+    videoKey: PLACEHOLDER_VIDEO,
     logoLabel: 'Radar Relay logo',
     problem: '[About 40 words. What was broken, for whom, and why it mattered to the business.]',
     whatIDid: '[About 60 words. The key decisions you made, and where your brand background changed the outcome.]',
@@ -75,6 +81,7 @@ export const caseStudies: CaseStudy[] = [
     name: 'Newform',
     tagline: '[One-line description]',
     duration: '2:15',
+    videoKey: PLACEHOLDER_VIDEO,
     logoLabel: 'Newform logo',
     problem: '[About 40 words. What was broken, for whom, and why it mattered to the business.]',
     whatIDid: '[About 60 words. The key decisions you made, and where your brand background changed the outcome.]',

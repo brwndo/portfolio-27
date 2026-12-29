@@ -2,7 +2,7 @@
 
 import {useEffect, useRef, useState} from 'react';
 import {caseStudies, industries, outcomes, profile, skills, type CaseStudy} from '@/content/site';
-import {getVideo, hasVideo, mediaUrl} from '@/lib/media';
+import {getVideo, hasVideo, mediaUrl, videoLength} from '@/lib/media';
 import {Header} from './Header';
 import {HeroScene} from './HeroScene';
 import {ArrowDownIcon, PlayIcon} from './icons';
@@ -37,7 +37,7 @@ function CaseCard({study, onOpen}: {study: CaseStudy; onOpen: (slug: string) => 
           <span>{study.name}</span>
           <span className={`${s.mono} ${s.muted}`}>Case study</span>
         </span>
-        <span className={`${s.mono} ${s.muted}`}>Play / {study.duration}</span>
+        <span className={`${s.mono} ${s.muted}`}>Play / {videoLength(study.videoKey, study.duration)}</span>
       </span>
     </a>
   );
@@ -132,6 +132,7 @@ function StatsCard() {
 
 export function Hero({onOpenCase, onPlayIntro}: {onOpenCase: (slug: string) => void; onPlayIntro: () => void}) {
   const introReady = hasVideo(profile.intro.mediaKey);
+  const introLength = videoLength(profile.intro.mediaKey, profile.intro.duration);
   const tile = useRef<HTMLButtonElement>(null);
   // Until the intro video is uploaded, a click says so for a few seconds.
   const [soon, setSoon] = useState(0);
@@ -191,7 +192,7 @@ export function Hero({onOpenCase, onPlayIntro}: {onOpenCase: (slug: string) => v
         type="button"
         className={`${s.vid} ${s.vidOutline}`}
         onClick={introReady ? onPlayIntro : () => setSoon((n) => n + 1)}
-        aria-label={`Play intro, ${profile.intro.duration}`}>
+        aria-label={`Play intro, ${introLength}`}>
         <span className={`${s.tileLabel} ${s.mono}`}>{profile.intro.label}</span>
         <span className={`${s.play} ${s.playCorner}`} aria-hidden="true">
           <PlayIcon />
@@ -201,7 +202,7 @@ export function Hero({onOpenCase, onPlayIntro}: {onOpenCase: (slug: string) => v
           <br />
           {profile.headline[1]}
         </span>
-        <span className={`${s.vcap} ${s.mono}`}>{soon ? 'Video coming soon' : `Play / ${profile.intro.duration}`}</span>
+        <span className={`${s.vcap} ${s.mono}`}>{soon ? 'Video coming soon' : `Play / ${introLength}`}</span>
       </button>
       <p role="status" className={s.srOnly}>
         {soon ? 'The intro video is coming soon.' : ''}
