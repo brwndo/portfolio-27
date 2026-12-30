@@ -14,7 +14,7 @@ export const profile = {
   status: 'Product Design @ Enertiv',
   focus: 'Product + brand',
   // `scene` is the point cloud behind the hero: 'hallway' or 'scan' (see heroScenes.ts).
-  intro: {label: 'Intro', duration: '1:30', mediaKey: PLACEHOLDER_VIDEO, scene: 'hallway' as keyof typeof heroScenes},
+  intro: {label: 'Intro', duration: '1:30', mediaKey: PLACEHOLDER_VIDEO, scene: 'scan' as keyof typeof heroScenes},
   // Shown in the header with its live weather.
   location: {label: 'Boulder, CO', lat: 40.015, lon: -105.2705},
 };
