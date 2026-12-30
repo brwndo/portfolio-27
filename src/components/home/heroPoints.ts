@@ -18,7 +18,7 @@ const INTRO_SECONDS = 2.2;
 const vertexShader = /* glsl */ `
   attribute vec4 color;
   attribute float seed;
-  uniform float uTime, uIntro, uScale, uSize, uEven, uDrift;
+  uniform float uTime, uIntro, uScale, uSize, uFigureSize, uDrift;
   varying vec3 vColor;
 
   void main() {
@@ -28,9 +28,12 @@ const vertexShader = /* glsl */ `
     vec3 dir = vec3(sin(seed * 91.7), cos(seed * 47.3), sin(seed * 173.1));
     vec4 world = modelMatrix * vec4(position, 1.0);
     world.xyz += dir * (away * 0.9 + uDrift * sin(uTime * 1.3 + seed * 40.0));
+    // Alpha is 0 on the background and 0.5 to 1 on the figure, growing with the space between its points.
+    bool figure = uFigureSize > 0.0 && color.a > 0.25;
+    float size = figure ? uFigureSize * (color.a * 2.0 - 1.0) : uSize;
     vec4 view = viewMatrix * world;
     gl_Position = projectionMatrix * view;
-    gl_PointSize = clamp(uSize * uScale / (uEven > 0.0 ? uEven : -view.z), 1.0, 14.0) * t;
+    gl_PointSize = clamp(size * uScale / -view.z, 1.0, 14.0) * t;
     // The colors are already sRGB, so they go to the screen unchanged.
     vColor = color.rgb;
   }
@@ -51,13 +54,13 @@ const fragmentShader = /* glsl */ `
  */
 const maskVertexShader = /* glsl */ `
   attribute vec4 color;
-  uniform float uIntro, uScale, uSize, uEven;
+  uniform float uIntro, uScale, uFigureSize;
 
   void main() {
     vec4 view = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = uSize * 3.2 * uScale / uEven;
+    gl_PointSize = uFigureSize * 3.2 * uScale / -view.z;
     view.z -= 0.08;
-    bool on = color.a > 0.5 && uIntro > 0.98;
+    bool on = color.a > 0.25 && uIntro > 0.98;
     gl_Position = on ? projectionMatrix * view : vec4(2.0, 2.0, 2.0, 1.0);
   }
 `;
@@ -98,12 +101,11 @@ export async function mountHeroPoints(host: HTMLElement, {frame, data, view, red
       uIntro: {value: reducedMotion ? 1 : 0},
       uScale: {value: 1},
       uSize: {value: view.pointSize},
-      // Camera distance when points keep one size on screen, or 0 when they shrink with distance.
-      uEven: {value: 0},
+      uFigureSize: {value: view.figureSize ?? 0},
       uDrift: {value: view.drift},
     },
   });
-  const mask = view.evenPoints
+  const mask = view.figureSize
     ? new ShaderMaterial({vertexShader: maskVertexShader, fragmentShader: maskFragmentShader, uniforms: material.uniforms, colorWrite: false})
     : undefined;
   gltf.scene.traverse((o) => {
@@ -156,7 +158,6 @@ export async function mountHeroPoints(host: HTMLElement, {frame, data, view, red
     camera.setViewOffset(box.width, box.height, area.left - box.left, area.top - box.top, w, h);
     const tan = Math.tan((view.fov * Math.PI) / 360);
     distance = Math.max(view.frame.height, view.frame.width / camera.aspect) / 2 / tan;
-    material.uniforms.uEven.value = view.evenPoints ? distance : 0;
     material.uniforms.uScale.value = (box.height * renderer.getPixelRatio()) / (2 * tan);
     draw();
   };
